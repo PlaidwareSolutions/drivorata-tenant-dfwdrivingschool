@@ -12,7 +12,7 @@ The storefront is stateless: no database, no volumes, no cron. One service.
 ## 1. Railway
 
 Project `dfwdrivingschool`, service `storefront`, deployed from
-`PlaidwareSolutions/drivorata-tenant-claude` `main` with the repo `Dockerfile`.
+`PlaidwareSolutions/drivorata-tenant-dfwdrivingschool` `main` with the repo `Dockerfile`.
 
 Everything except domains is declared in [.railway/railway.ts](../.railway/railway.ts):
 
@@ -42,7 +42,8 @@ railway config apply
 | `SCHOOL_SLUG` | `dfw-driving-school` — fallback only; live slug comes from `GET /api/public/me` |
 | `NODE_ENV` | `production` |
 | `PORT` | injected by Railway; server binds `0.0.0.0`, defaults to 5000 |
-| `PUBLIC_SITE_URL` | `https://dfwdrivingschool.com`; origin for canonical links, `sitemap.xml` and JSON-LD |
+| `PUBLIC_SITE_URL` | `https://dfw.drivorata.com` until the cutover, then `https://dfwdrivingschool.com`; origin for canonical links, `sitemap.xml` and JSON-LD |
+| `SITE_NOINDEX` | `1` while on the interim domain: every page gets `noindex` and `robots.txt` disallows everything. Remove at cutover. |
 | `GA4_MEASUREMENT_ID` | optional, `G-…`. Unset means no Google tag is loaded at all. |
 | `GOOGLE_ADS_ID` | optional, `AW-…` (Google Ads tag) |
 | `GOOGLE_ADS_CONVERSION_LABEL` | optional; with `GOOGLE_ADS_ID`, the purchase conversion is sent on paid checkouts |
@@ -69,8 +70,26 @@ the storefront. Railway healthcheck path `/api/health`, timeout 120 s.
 
 ## 2. Cloudflare + domains
 
-The `dfwdrivingschool.com` zone lives on Cloudflare (onboarded from
-GoDaddy DNS during the migration — GoDaddy can't CNAME an apex and Railway has
+### Interim domain: `dfw.drivorata.com` (now)
+
+Until we have the dfwdrivingschool.com registrar, the storefront is served
+from a subdomain of `drivorata.com`, whose zone is already on Cloudflare.
+
+1. On drivorata.com: Platform > Tenants > Add School (slug
+   `dfw-driving-school`), set the theme to black `#111111` / yellow `#FFCC00`,
+   then Tenant > API keys > generate. Paste the key into the Railway
+   `DRIVORATA_API_KEY` secret.
+2. `railway domain dfw.drivorata.com` — prints a CNAME target and a
+   `_railway-verify` TXT record.
+3. In the `drivorata.com` Cloudflare zone add both records, **dns-only (grey
+   cloud)**. Don't touch the apex, `www` or any wildcard record (they serve the
+   backend and school portals); a specific `dfw` record wins over a wildcard.
+4. Keep `PUBLIC_SITE_URL=https://dfw.drivorata.com` and `SITE_NOINDEX=1`.
+
+### Cutover to `dfwdrivingschool.com` (later)
+
+The `dfwdrivingschool.com` zone must be on Cloudflare (onboard it from the
+current registrar's DNS first — most registrars can't CNAME an apex and Railway has
 no static IP, so Cloudflare's root-CNAME flattening is required).
 
 1. `railway domain dfwdrivingschool.com` and
@@ -82,6 +101,9 @@ no static IP, so Cloudflare's root-CNAME flattening is required).
    TXT records, **dns-only (grey cloud)** — Railway terminates TLS. Do not
    proxy (orange-cloud); if that's ever wanted, zone SSL/TLS must be **Full**
    (not Flexible: redirect loops; not Full-strict: fails).
+3. Set `PUBLIC_SITE_URL=https://dfwdrivingschool.com`, delete `SITE_NOINDEX`,
+   and make `dfw.drivorata.com` 301 to the new domain (Cloudflare redirect
+   rule; switch that record to proxied for the rule to run).
 
 ## 3. Verification — content types, not status codes
 
