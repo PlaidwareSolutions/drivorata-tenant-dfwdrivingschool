@@ -152,6 +152,8 @@ export interface Session {
   capacity: number;
   bookedCount: number;
   locationId: number;
+  /** The class (offering) this session belongs to; absent on older backends. */
+  offeringId?: number | null;
   instructorName: string | null;
   availableSpots: number;
 }

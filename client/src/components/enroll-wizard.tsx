@@ -1586,7 +1586,11 @@ export default function EnrollWizard({ audience }: { audience: Audience }) {
   });
 
   const sessionFrom = selectedOffering?.startsAt?.slice(0, 10) ?? null;
-  const sessionTo = selectedOffering?.endsAt?.slice(0, 10) ?? null;
+  // `to` is compared against session start times, so a bare end date
+  // (midnight UTC) would drop the last day's sessions: go one day past it.
+  const sessionTo = selectedOffering?.endsAt
+    ? new Date(Date.parse(selectedOffering.endsAt) + 86_400_000).toISOString().slice(0, 10)
+    : null;
   const sessionLocId = selectedOffering?.locationId ?? null;
   const sessionOfferingId = selectedOffering?.id ?? null;
   const sessionPkgId = selectedOffering?.packageId ?? null;
@@ -1597,36 +1601,20 @@ export default function EnrollWizard({ audience }: { audience: Audience }) {
       const toSessions = (d: unknown): Session[] =>
         Array.isArray(d) ? (d as Session[]) : ((d as Record<string, unknown>)?.sessions as Session[] ?? []);
 
-      // --- Approach 1: dedicated per-offering sessions sub-resource ---
-      if (sessionPkgId && sessionOfferingId) {
-        try {
-          const r1 = await fetch(`/api/packages/${sessionPkgId}/offerings/${sessionOfferingId}/sessions`);
-          if (r1.ok) {
-            const d1 = await r1.json();
-            const s1 = toSessions(d1);
-            if (s1.length > 0) return s1;
-          }
-        } catch { /* fall through */ }
-
-        // --- Approach 2: offering detail with embedded sessions ---
-        try {
-          const r2 = await fetch(`/api/packages/${sessionPkgId}/offerings/${sessionOfferingId}`);
-          if (r2.ok) {
-            const d2 = await r2.json();
-            const s2 = toSessions((d2 as Record<string, unknown>)?.sessions ?? d2);
-            if (s2.length > 0) return s2;
-          }
-        } catch { /* fall through */ }
-      }
-
-      // --- Approach 3: generic sessions endpoint + time-of-day filter ---
+      // The class's own sessions: GET /sessions?offeringId= (Drivorata
+      // tags each session with its offeringId). Older backends ignore the
+      // filter, so the time-of-day match below stays as a fallback.
       const p = new URLSearchParams();
+      if (sessionOfferingId) p.set("offeringId", String(sessionOfferingId));
       if (sessionLocId) p.set("locationId", String(sessionLocId));
       if (sessionFrom) p.set("from", sessionFrom);
       if (sessionTo) p.set("to", sessionTo);
-      const r3 = await fetch(`/api/sessions?${p.toString()}`);
-      if (!r3.ok) throw new Error("Failed to load sessions");
-      const allSessions = toSessions(await r3.json());
+      const r = await fetch(`/api/sessions?${p.toString()}`);
+      if (!r.ok) throw new Error("Failed to load sessions");
+      const allSessions = toSessions(await r.json());
+      if (sessionOfferingId && allSessions.some(s => s.offeringId !== undefined)) {
+        return allSessions.filter(s => s.offeringId === sessionOfferingId);
+      }
 
       // Filter to only sessions whose time-of-day matches the cohort's slot.
       // Every Drivorata cohort has a fixed daily time (encoded in the offering

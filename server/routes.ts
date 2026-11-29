@@ -438,53 +438,6 @@ export async function registerRoutes(
     }
   });
 
-  // Single offering detail — may contain an embedded sessions array
-  app.get("/api/packages/:pkgId/offerings/:offeringId", async (req, res) => {
-    try {
-      const { pkgId, offeringId } = req.params;
-      const url = `${baseUrl()}/packages/${pkgId}/offerings/${offeringId}`;
-      const response = await fetch(url, { headers: authHeaders() });
-      if (!response.ok) {
-        const text = await response.text();
-        console.error("Drivorata offering detail error:", response.status, text);
-        return res.status(response.status).json({ error: "Failed to fetch offering", details: text });
-      }
-      const data = await response.json();
-      const sessionCount = Array.isArray((data as Record<string, unknown>)?.sessions)
-        ? ((data as Record<string, unknown>).sessions as unknown[]).length
-        : "none";
-      console.log(`Offering detail pkg=${pkgId} offering=${offeringId}: embedded sessions=${sessionCount}`);
-      res.json(data);
-    } catch (error) {
-      console.error("Error fetching offering detail:", error);
-      res.status(500).json({ error: "Failed to fetch offering detail" });
-    }
-  });
-
-  // Sessions scoped to a specific offering/cohort
-  app.get("/api/packages/:pkgId/offerings/:offeringId/sessions", async (req, res) => {
-    try {
-      const { pkgId, offeringId } = req.params;
-      const url = `${baseUrl()}/packages/${pkgId}/offerings/${offeringId}/sessions`;
-      const response = await fetch(url, { headers: authHeaders() });
-      if (!response.ok) {
-        const text = await response.text();
-        console.error("Drivorata offering sessions error:", response.status, text);
-        return res.status(response.status).json({ error: "Failed to fetch offering sessions", details: text });
-      }
-      const data = await response.json();
-      const sessionCount = Array.isArray(data) ? data.length
-        : Array.isArray((data as Record<string, unknown>)?.sessions)
-          ? ((data as Record<string, unknown>).sessions as unknown[]).length
-          : "unknown shape";
-      console.log(`Offering sessions pkg=${pkgId} offering=${offeringId}: count=${sessionCount}`);
-      res.json(data);
-    } catch (error) {
-      console.error("Error fetching offering sessions:", error);
-      res.status(500).json({ error: "Failed to fetch offering sessions" });
-    }
-  });
-
   app.get("/api/sessions", async (req, res) => {
     try {
       const params = new URLSearchParams();
