@@ -12,8 +12,8 @@ export interface LocationPhone {
   phone: string;
 }
 
-// Each location has its own line; the school-wide tenant phone is Sugar Land's,
-// so it is never shown on its own. The static list is only a last resort for
+// Each location has its own line, so the school-wide tenant phone is never
+// shown on its own. The static list is only a last resort for
 // when the locations API can't be reached.
 export function toLocationPhones(locations: Location[] | undefined): LocationPhone[] {
   const phones = (locations ?? [])
@@ -32,7 +32,7 @@ export function telHref(phone: string): string {
   return `tel:${phone.replace(/[^\d+]/g, "")}`;
 }
 
-/** Labeled tel: links for every location, e.g. "Cypress 281-859-3100". */
+/** Labeled tel: links for every location, e.g. "Plano 972-555-0100". */
 export function LocationPhoneLinks({
   className,
   itemClassName,
@@ -93,7 +93,7 @@ export function CallLocationsButton({ className, variant = "outline" }: { classN
   );
 }
 
-/** Sentence-style fallback for empty/error states: "Cypress 281-… · Pasadena …". */
+/** Sentence-style fallback for empty/error states: "Plano 972-… · Frisco …". */
 export function LocationPhonesInline({ className }: { className?: string }) {
   const phones = useLocationPhones();
   return (

@@ -1,3 +1,4 @@
+import { SchoolTheme } from "@/lib/theme";
 import { Switch, Route, Redirect, useLocation, useSearch } from "wouter";
 import { useEffect } from "react";
 import { queryClient } from "./lib/queryClient";
@@ -76,6 +77,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
+        <SchoolTheme />
         <Router />
       </TooltipProvider>
     </QueryClientProvider>

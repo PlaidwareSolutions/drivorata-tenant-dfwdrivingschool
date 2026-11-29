@@ -1,8 +1,20 @@
-# All Ages Driving School — storefront
+# DFW Driving School — storefront
 
-Public marketing + enrollment site for [allagesdrivingschool.com](https://allagesdrivingschool.com),
-a tenant storefront on the Drivorata platform. Replatformed from Replit to
-Railway; see [docs/MIGRATION-RUNBOOK.md](docs/MIGRATION-RUNBOOK.md).
+Public marketing + enrollment site for [dfwdrivingschool.com](https://dfwdrivingschool.com)
+(Plano, Frisco East and a third location coming), a tenant storefront on the
+Drivorata platform. Started as a copy of the other tenant storefront
+(`drivorata-tenant-claude` at `729f0d1`); the two now drift independently.
+
+## Where the school's content lives
+
+- `shared/site.ts`: school name, site URL, service area (titles, SEO, fallbacks).
+- `client/src/content/school.ts`: tagline, hero and about copy, fallback phones.
+- `client/src/content/state-tx.ts`: Texas wording (TDLR, DPS, road-test lists,
+  permit documents, resources), in one place so other states can swap it later.
+- `client/src/content/images.ts`: page photos (stock until DFW sends its own) and
+  location photos keyed by location ID.
+- Theme: brand colors come from `/api/school` `theme`, with DFW's black and
+  yellow as the built-in fallback (`client/src/lib/theme.ts`).
 
 ## What this is
 
@@ -40,7 +52,7 @@ npm run dev             # Express + Vite middleware on :5000
 
 ## Hosting
 
-Railway (project `allagesdrivingschool`, service `storefront`), deployed from
+Railway (its own project `dfwdrivingschool`, service `storefront`; never shared with another school or the backend), deployed from
 this repo's `main` via the multi-stage `Dockerfile`; Cloudflare DNS. Infra is
 declared in [.railway/railway.ts](.railway/railway.ts) — always
 `railway config plan` and read the plan before `railway config apply`. See

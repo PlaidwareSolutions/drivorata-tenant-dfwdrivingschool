@@ -9,16 +9,11 @@ import { Link } from "wouter";
 import { formatPrice, packagePriceCents } from "@/lib/constants";
 import { useScrollReveal, useScrollRevealMany } from "@/hooks/use-scroll-reveal";
 import type { Location, LocationOffering, Package, Session } from "@shared/schema";
-import CypressLocationImg from "@assets/CypressLocation_1778969605854.webp";
-import PasadenaLocationImg from "@assets/PasadenaLocation_1778969605855.webp";
-import SugarlandLocationImg from "@assets/SugarlandLocation_1778969605856.webp";
+import { LOCATION_PHOTOS } from "@/content/images";
 
-function getLocationBrandImage(name: string): string | null {
-  const lower = name.toLowerCase();
-  if (lower.includes("cypress")) return CypressLocationImg;
-  if (lower.includes("pasadena")) return PasadenaLocationImg;
-  if (lower.includes("sugar land") || lower.includes("sugarland")) return SugarlandLocationImg;
-  return null;
+/** DFW-0: photos are keyed by location ID, so renaming a location keeps its photo. */
+function getLocationBrandImage(id: number): string | null {
+  return LOCATION_PHOTOS[id] ?? null;
 }
 
 function getMapEmbedUrl(loc: Location): string {
@@ -502,7 +497,7 @@ export default function LocationsPage() {
                 >
                   {/* Location image or map preview */}
                   {(() => {
-                    const brandImg = getLocationBrandImage(loc.name);
+                    const brandImg = getLocationBrandImage(loc.id);
                     return brandImg ? (
                       <div className="relative h-36 bg-muted shrink-0 overflow-hidden" data-testid={`img-location-brand-${loc.id}`}>
                         <img

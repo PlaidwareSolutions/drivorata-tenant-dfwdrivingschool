@@ -1,3 +1,4 @@
+import { SCHOOL_NAME } from "@shared/site";
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import rateLimit from "express-rate-limit";
@@ -172,7 +173,7 @@ export async function getSchoolForSeo(): Promise<SeoSchool | null> {
     const response = await fetch(baseUrl(), { headers: authHeaders(), signal: AbortSignal.timeout(3000) });
     if (!response.ok) return seoSchoolCache?.data ?? null;
     const raw = (await response.json()) as { tenant?: { name?: string }; locations?: SeoSchool["locations"] };
-    const data: SeoSchool = { name: raw.tenant?.name || "All Ages Driving School", locations: raw.locations ?? [] };
+    const data: SeoSchool = { name: raw.tenant?.name || SCHOOL_NAME, locations: raw.locations ?? [] };
     seoSchoolCache = { data, expiresAt: Date.now() + SEO_SCHOOL_TTL_MS };
     return data;
   } catch {

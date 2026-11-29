@@ -1,3 +1,4 @@
+import { STATE_REQUIREMENTS } from "@/content/state-tx";
 import { useRef, useState, useEffect } from "react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -15,8 +16,7 @@ import { trackSelectClass } from "@/lib/analytics";
 import type { Location, Promotion } from "@shared/schema";
 import { LocationPackageTabs } from "@/components/location-package-tabs";
 import { LocationPhonesInline } from "@/components/location-phones";
-import CarAllAgesImg from "@assets/CarAllAges_1778969605854.webp";
-import DrivingLessonsImg from "@assets/DrivingLessons_1778969605854.webp";
+import { IMAGES } from "@/content/images";
 
 const ICON_MAP = {
   Shield,
@@ -28,7 +28,7 @@ const ICON_MAP = {
 const HERO_IMAGES = [
   { url: "1568605117036-5fe5e7bab0b7", alt: "Car on open road" },
   { url: "1544636331-e26879cd4d9b", alt: "Student driving lesson" },
-  { url: "1558618666-fcd25c85cd64", alt: "Texas sunset highway" },
+  { url: "1558618666-fcd25c85cd64", alt: "Highway at sunset" },
   { url: "1503376780353-7e6692767b70", alt: "Car interior view" },
 ];
 
@@ -88,7 +88,7 @@ function HeroSection({ schoolName, locations }: { schoolName: string; locations:
         rating: Math.min(5, Math.max(1, t.rating)),
         quote: t.quote,
       }))
-    : TESTIMONIALS;
+    : [];
 
   const now = new Date();
   const promotions: PromotionCard[] = promoError
@@ -184,17 +184,17 @@ function HeroSection({ schoolName, locations }: { schoolName: string; locations:
               style={{ animationDelay: "0.45s" }}
             >
               <Link href="/teen">
-                <Button size="lg" className="bg-primary text-primary-foreground font-bold text-lg px-8 tracking-widest uppercase" data-testid="button-hero-teens">
+                <Button size="lg" className="bg-accent text-accent-foreground border-accent font-bold text-lg px-8 tracking-widest uppercase" data-testid="button-hero-teens">
                   Teens
                 </Button>
               </Link>
               <Link href="/adult">
-                <Button size="lg" className="bg-primary text-primary-foreground font-bold text-lg px-8 tracking-widest uppercase" data-testid="button-hero-adults">
+                <Button size="lg" className="bg-accent text-accent-foreground border-accent font-bold text-lg px-8 tracking-widest uppercase" data-testid="button-hero-adults">
                   Adults
                 </Button>
               </Link>
               <Link href="/road-test">
-                <Button size="lg" className="bg-primary text-primary-foreground font-bold text-lg px-8 tracking-widest uppercase" data-testid="button-hero-road-test">
+                <Button size="lg" className="bg-accent text-accent-foreground border-accent font-bold text-lg px-8 tracking-widest uppercase" data-testid="button-hero-road-test">
                   Road Test
                 </Button>
               </Link>
@@ -400,7 +400,7 @@ function FeaturesSection() {
       <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-transform duration-[8000ms] hover:scale-105"
         style={{
-          backgroundImage: `url('${CarAllAgesImg}')`,
+          backgroundImage: `url('${IMAGES.featuresBackground}')`,
         }}
       />
       <div className="absolute inset-0 bg-gradient-to-b from-background/95 via-background/80 to-background/95" />
@@ -484,14 +484,14 @@ function HowItWorksSection() {
           <div className="reveal relative lg:h-auto min-h-[400px]" style={{ transitionDelay: "400ms" }}>
             <div className="lg:hidden h-56 w-full mb-8">
               <img
-                src={DrivingLessonsImg}
+                src={IMAGES.drivingLesson}
                 alt="Driving instructor with student"
                 className="w-full h-full object-cover rounded-2xl shadow-xl"
               />
             </div>
             <div className="hidden lg:block h-full w-full">
               <img
-                src={DrivingLessonsImg}
+                src={IMAGES.drivingLesson}
                 alt="Driving instructor with student"
                 className="w-full h-full object-cover rounded-2xl shadow-2xl transition-transform duration-[8000ms] hover:scale-105"
               />
@@ -567,68 +567,7 @@ function PackagesSection() {
 }
 
 
-const TESTIMONIALS = [
-  {
-    name: "Maria G.",
-    role: "Parent",
-    location: "Austin, TX",
-    rating: 5,
-    quote: "My daughter was so nervous about driving, but the instructors here were incredibly patient and supportive. She passed her test on the first try and now drives with real confidence. Worth every penny!",
-  },
-  {
-    name: "James T.",
-    role: "Student",
-    location: "Dallas, TX",
-    rating: 5,
-    quote: "The behind-the-wheel training was top-notch. My instructor taught me defensive driving techniques I use every day. The flexible scheduling made it easy to fit around my school and work.",
-  },
-  {
-    name: "Sarah & Michael R.",
-    role: "Parents",
-    location: "Houston, TX",
-    rating: 5,
-    quote: "We enrolled both our teens here. The classroom instruction was thorough and engaging, and the online portal made tracking their progress simple. Highly recommend to any Texas family!",
-  },
-];
 
-const TX_REQUIREMENTS = [
-  {
-    title: "Teen Drivers (14-17)",
-    icon: BookOpen,
-    items: [
-      "32 hours of classroom instruction",
-      "7 hours behind-the-wheel training",
-      "7 hours observation time",
-      "Parent-taught option available",
-    ],
-    link: "/packages",
-    linkText: "Teen Packages",
-  },
-  {
-    title: "Adult Drivers (18-24)",
-    icon: UserCheck,
-    items: [
-      "6 hours of adult driver education",
-      "No behind-the-wheel requirement",
-      "Impact Texas Drivers (ITD) course",
-      "Can complete online or in-person",
-    ],
-    link: "/packages",
-    linkText: "Adult Packages",
-  },
-  {
-    title: "Parents & Guardians",
-    icon: Users,
-    items: [
-      "Supervise 30+ practice hours",
-      "10 hours must be at night",
-      "Log all practice in driving log",
-      "Guide your teen to safe habits",
-    ],
-    link: "/packages",
-    linkText: "Learn More",
-  },
-];
 
 
 function TexasRequirementsSection() {
@@ -651,7 +590,7 @@ function TexasRequirementsSection() {
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {TX_REQUIREMENTS.map((req, i) => {
+          {STATE_REQUIREMENTS.map((req, i) => {
             const Icon = req.icon;
             return (
               <Card

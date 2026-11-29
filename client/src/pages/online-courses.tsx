@@ -1,7 +1,7 @@
 import { useRef, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearch, useLocation as useWouterLocation } from "wouter";
-import OnlineCourseImg from "@assets/OnlineCourse_1778969605855.webp";
+import { IMAGES } from "@/content/images";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -90,7 +90,7 @@ export default function OnlineCoursesPage() {
       <section className="relative py-20 md:py-28 overflow-hidden" data-testid="section-online-courses-hero">
         <div
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url('${OnlineCourseImg}')` }}
+          style={{ backgroundImage: `url('${IMAGES.onlineCourses}')` }}
         />
         <div className="absolute inset-0 bg-gradient-to-r from-primary/85 via-primary/70 to-primary/40" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -115,7 +115,7 @@ export default function OnlineCoursesPage() {
               How It Works
             </h2>
             <p className="text-muted-foreground max-w-xl mx-auto text-sm">
-              When you enroll in an online course through All Ages Driving School, we purchase your course access from our partner academy on your behalf. You receive login credentials by email after payment is confirmed.
+              When you enroll in an online course through DFW Driving School, we purchase your course access from our partner academy on your behalf. You receive login credentials by email after payment is confirmed.
             </p>
           </div>
           <div ref={howItWorksRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -436,7 +436,7 @@ export default function OnlineCoursesPage() {
             Official &amp; TDLR Recognized
           </h2>
           <p className="text-muted-foreground text-sm leading-relaxed max-w-xl mx-auto mb-6">
-            All online courses offered through All Ages Driving School are delivered by an approved provider and recognized by the Texas Department of Licensing and Regulation. Your completion certificate will be accepted at any Texas DPS office.
+            All online courses offered through DFW Driving School are delivered by an approved provider and recognized by the Texas Department of Licensing and Regulation. Your completion certificate will be accepted at any Texas DPS office.
           </p>
           <Link href="/contact">
             <Button variant="outline" data-testid="button-online-contact">

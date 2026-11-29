@@ -1,3 +1,4 @@
+import { QUICK_LINKS, TEEN_DOCS, ADULT_DOCS, DOWNLOADS, STUDY_MATERIALS, VIDEOS, CSEA_TOPICS } from "@/content/state-tx";
 import { useState, useRef, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { Faq } from "@shared/schema";
@@ -18,262 +19,13 @@ import {
   Scale, Users, MessageSquare, Youtube,
 } from "lucide-react";
 
-const QUICK_LINKS = [
-  {
-    label: "DPS Online Scheduler",
-    description: "Schedule your DPS appointment online",
-    href: "https://public.txdpsscheduler.com/",
-    icon: ExternalLink,
-    color: "bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-800",
-    iconColor: "text-blue-600 dark:text-blue-400",
-    iconBg: "bg-blue-100 dark:bg-blue-900/40",
-  },
-  {
-    label: "TDLR FAQ",
-    description: "Officially answered drivers ed questions",
-    href: "https://www.tdlr.texas.gov/driver/driverfaq.htm",
-    icon: BookOpen,
-    color: "bg-green-50 dark:bg-green-950/30 border-green-200 dark:border-green-800",
-    iconColor: "text-green-600 dark:text-green-400",
-    iconBg: "bg-green-100 dark:bg-green-900/40",
-  },
-  {
-    label: "Texas DPS Handbook",
-    description: "Study the official Texas driving handbook",
-    href: "http://www.dps.texas.gov/internetforms/forms/dl-7.pdf",
-    icon: FileText,
-    color: "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800",
-    iconColor: "text-amber-600 dark:text-amber-400",
-    iconBg: "bg-amber-100 dark:bg-amber-900/40",
-  },
-  {
-    label: "TDLR — Driver Education",
-    description: "Regulatory agency overseeing all Texas driving schools",
-    href: "https://www.tdlr.texas.gov/driver/driver.htm",
-    icon: Shield,
-    color: "bg-primary/5 border-primary/20",
-    iconColor: "text-primary",
-    iconBg: "bg-primary/10",
-  },
-  {
-    label: "All Ages YouTube Channel",
-    description: "Study videos, exam reviews, and DPS handbook walkthroughs",
-    href: "https://www.youtube.com/channel/UC70NX0jr2581Gxy4KxTIvAw",
-    icon: Youtube,
-    color: "bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-800",
-    iconColor: "text-red-600 dark:text-red-400",
-    iconBg: "bg-red-100 dark:bg-red-900/40",
-  },
-];
-
-const TEEN_DOCS = [
-  { label: "Proof of Identification (Birth Certificate)" },
-  { label: "Proof of Social Security Number" },
-  { label: "Proof of US Citizenship or Legal Residency" },
-  { label: "Proof of Texas Residency" },
-  {
-    label: "Verification of Enrollment & Attendance (VOE)",
-    href: "https://www.tdlr.texas.gov/driver/forms/VOE.pdf",
-  },
-  {
-    label: "Completed 30-Hour Parent Log",
-    href: "https://www.tdlr.texas.gov/driver/files/Texas%2030-Hour%20Behind-the-Wheel%20Log.pdf",
-  },
-  {
-    label: "DPS DL-15 Checklist",
-    href: "https://www.dps.texas.gov/internetforms/Forms/DL-15.pdf",
-  },
-];
-
-const ADULT_DOCS = [
-  { label: "Government-issued ID (State ID or Birth Certificate)" },
-  { label: "Social Security Number" },
-  { label: "ADE-1317 form (received upon completing the permit class)" },
-  { label: "Completed ITTD certificate (less than 90 days old)" },
-];
 
 
-const DOWNLOADS = [
-  {
-    label: "DPS DL-15 Document Checklist",
-    href: "https://www.dps.texas.gov/internetforms/Forms/DL-15.pdf",
-    description: "Official document checklist for the DPS office visit",
-  },
-  {
-    label: "Verification of Enrollment Form (VOE)",
-    href: "https://www.tdlr.texas.gov/driver/forms/VOE.pdf",
-    description: "Required for teen students — school enrollment proof",
-  },
-  {
-    label: "30-Hour Parent Log",
-    href: "https://www.tdlr.texas.gov/driver/files/Texas%2030-Hour%20Behind-the-Wheel%20Log.pdf",
-    description: "TDLR-required supervised driving practice log",
-  },
-  {
-    label: "Texas DPS Handbook (English)",
-    href: "http://www.dps.texas.gov/internetforms/forms/dl-7.pdf",
-    description: "The official Texas driver handbook — study before your exam",
-  },
-  {
-    label: "DPS Permit Documents",
-    href: "https://img1.wsimg.com/blobby/go/916aca9e-7b52-45e0-855f-b105b77b93e3/downloads/DPS%20Permit%20documents.pdf?ver=1778606919209",
-    description: "Required documents for the DPS learner permit application",
-  },
-  {
-    label: "ID Requirements at Texas DPS",
-    href: "https://img1.wsimg.com/blobby/go/916aca9e-7b52-45e0-855f-b105b77b93e3/downloads/ID%20requirements%20Texas%20DPS.pdf?ver=1778606919209",
-    description: "Accepted forms of identification at the DPS office",
-  },
-  {
-    label: "Drivers Ed Textbook Workbook",
-    href: "https://img1.wsimg.com/blobby/go/916aca9e-7b52-45e0-855f-b105b77b93e3/downloads/Drivers%20Ed%20Texbook%20Workbook.pdf?ver=1586425080694",
-    description: "Companion workbook for the Teen Drivers Education in-class textbook",
-  },
-  {
-    label: "Right of Way Rules",
-    href: "https://img1.wsimg.com/blobby/go/916aca9e-7b52-45e0-855f-b105b77b93e3/downloads/Right%20of%20Way%20Rules.pdf?ver=1778606919209",
-    description: "Detailed guide to Texas right-of-way rules and traffic laws",
-  },
-  {
-    label: "DPS 84 Questions — All Ages (Slideshow)",
-    href: "https://img1.wsimg.com/blobby/go/916aca9e-7b52-45e0-855f-b105b77b93e3/downloads/DPS%2084%20questions%20All%20Ages.pptx?ver=1778606919209",
-    description: "All 84 DPS handbook questions with answers — PowerPoint slideshow by All Ages",
-  },
-  {
-    label: "Mr. James DPS Permit Study Guide",
-    href: "https://img1.wsimg.com/blobby/go/916aca9e-7b52-45e0-855f-b105b77b93e3/downloads/Mr.%20James%20DPS%20Permit%20Study%20Guide%20All%20Ages%20Driv.pdf?ver=1778606919209",
-    description: "Instructor-created DPS permit study guide from Mr. James",
-  },
-  {
-    label: "Final Exam Review (Slideshow)",
-    href: "https://img1.wsimg.com/blobby/go/916aca9e-7b52-45e0-855f-b105b77b93e3/downloads/Final%20Exam%20Review.pptx?ver=1778606919209",
-    description: "Teen Drivers Ed final exam review — PowerPoint slideshow",
-  },
-  {
-    label: "All Ages Driving — Day 1 (Slideshow)",
-    href: "https://img1.wsimg.com/blobby/go/916aca9e-7b52-45e0-855f-b105b77b93e3/downloads/All%20Ages%20Driving%20Day%201.pptx?ver=1778606919209",
-    description: "Day 1 classroom slideshow for the Teen Drivers Education course",
-  },
-];
 
-const STUDY_MATERIALS = [
-  {
-    title: "Texas DPS Handbook (English)",
-    description: "The official Texas Driver Handbook — required reading before your permit exam. Click to download.",
-    href: "http://www.dps.texas.gov/internetforms/forms/dl-7.pdf",
-    img: "https://img1.wsimg.com/isteam/ip/916aca9e-7b52-45e0-855f-b105b77b93e3/DPS%20Handbook%20JPG.JPG/:/cr=t:0%25,l:1.71%25,w:96.58%25,h:100%25/rs=w:388,cg:true",
-    imgAlt: "Cover of the Texas Driver Handbook (English)",
-    cta: "Download PDF",
-    ctaIcon: Download,
-  },
-  {
-    title: "Texas DPS Handbook (Spanish)",
-    description: "El Manual del Conductor de Texas en español — descárgalo aquí para prepararte para el examen.",
-    href: "https://www.dps.texas.gov/Internetforms/Forms/DL-7S.pdf",
-    img: "https://img1.wsimg.com/isteam/ip/916aca9e-7b52-45e0-855f-b105b77b93e3/DPS%20Handbook%20Spanish%20pic.JPG/:/cr=t:0%25,l:1.82%25,w:96.35%25,h:100%25/rs=w:388,cg:true",
-    imgAlt: "Portada del Manual del Conductor de Texas en español",
-    cta: "Download PDF",
-    ctaIcon: Download,
-  },
-  {
-    title: "In-Class Textbook",
-    description: "The Teen Drivers Education in-class textbook — full course reading material via Google Drive.",
-    href: "https://drive.google.com/drive/folders/1B5zTdMCypsTCapUz6SWGbCnCvj8P848S",
-    img: "https://img1.wsimg.com/isteam/ip/916aca9e-7b52-45e0-855f-b105b77b93e3/Drivers%20Ed%20Textbook%20Pic.JPG/:/cr=t:0%25,l:1.43%25,w:97.14%25,h:100%25/rs=w:388,cg:true",
-    imgAlt: "Cover of Texas Traffic Safety Education Student Manual",
-    cta: "Open in Google Drive",
-    ctaIcon: ExternalLink,
-  },
-  {
-    title: "In-Class Workbook",
-    description: "Companion workbook to the textbook — complete exercises to reinforce what you learn in class.",
-    href: "https://img1.wsimg.com/blobby/go/916aca9e-7b52-45e0-855f-b105b77b93e3/downloads/Drivers%20Ed%20Texbook%20Workbook.pdf?ver=1586425080694",
-    img: "https://img1.wsimg.com/isteam/ip/916aca9e-7b52-45e0-855f-b105b77b93e3/Texas%20Workbook%20Picture.JPG/:/cr=t:0%25,l:2.4%25,w:95.2%25,h:100%25/rs=w:388,cg:true",
-    imgAlt: "Cover of Texas Traffic Safety Education Student Workbook",
-    cta: "Download PDF",
-    ctaIcon: Download,
-  },
-];
 
-const VIDEOS = [
-  {
-    title: "How To: Obtain a Texas Driver License",
-    description: "Step-by-step walkthrough of the Texas driver license process from the DPS.",
-    href: "https://www.youtube.com/watch?v=6xgeFkBo-vI",
-    videoId: "6xgeFkBo-vI",
-  },
-  {
-    title: "Texas DPS Drivers Handbook 84 Questions with Answers",
-    description: "Review all 84 exam questions from the Texas DPS handbook with explained answers.",
-    href: "https://www.youtube.com/watch?v=XxAfFcNd_Uc",
-    videoId: "XxAfFcNd_Uc",
-  },
-  {
-    title: "Teen Drivers Ed — Final Exam Review",
-    description: "A full review of the Teen Drivers Education final exam — go through every topic before test day.",
-    href: "https://www.youtube.com/watch?v=D61rLvxt6ZY",
-    videoId: "D61rLvxt6ZY",
-  },
-  {
-    title: "Community Safety Education Act — Flashing Lights",
-    description: "Required safety education about flashing lights under the Texas Community Safety Education Act.",
-    href: "https://www.youtube.com/watch?v=i27qK1hRGFg",
-    videoId: "i27qK1hRGFg",
-  },
-];
 
-const CSEA_TOPICS = [
-  {
-    num: "01",
-    icon: Shield,
-    title: "The Role of Law Enforcement",
-    desc: "Duties and responsibilities of Texas peace officers.",
-    border: "border-blue-500",
-    iconBg: "bg-blue-50 dark:bg-blue-950/30",
-    iconColor: "text-blue-600 dark:text-blue-400",
-    numColor: "text-blue-600 dark:text-blue-400",
-  },
-  {
-    num: "02",
-    icon: Scale,
-    title: "Your Rights",
-    desc: "Your legal rights during any interaction with a peace officer.",
-    border: "border-purple-500",
-    iconBg: "bg-purple-50 dark:bg-purple-950/30",
-    iconColor: "text-purple-600 dark:text-purple-400",
-    numColor: "text-purple-600 dark:text-purple-400",
-  },
-  {
-    num: "03",
-    icon: Users,
-    title: "Proper Behavior",
-    desc: "Expected conduct for both citizens and officers during traffic stops.",
-    border: "border-green-500",
-    iconBg: "bg-green-50 dark:bg-green-950/30",
-    iconColor: "text-green-600 dark:text-green-400",
-    numColor: "text-green-600 dark:text-green-400",
-  },
-  {
-    num: "04",
-    icon: FileText,
-    title: "Questioning & Detention",
-    desc: "When you must present ID and the consequences of non-compliance.",
-    border: "border-amber-500",
-    iconBg: "bg-amber-50 dark:bg-amber-950/30",
-    iconColor: "text-amber-600 dark:text-amber-400",
-    numColor: "text-amber-600 dark:text-amber-400",
-  },
-  {
-    num: "05",
-    icon: MessageSquare,
-    title: "Complaints & Compliments",
-    desc: "How to file a complaint—or compliment—about a peace officer after a stop.",
-    border: "border-red-500",
-    iconBg: "bg-red-50 dark:bg-red-950/30",
-    iconColor: "text-red-600 dark:text-red-400",
-    numColor: "text-red-600 dark:text-red-400",
-  },
-];
+
+
 
 const CSEA_STEPS = [
   {
@@ -322,8 +74,8 @@ const TOC_ITEMS = [
   { id: "csea-materials", label: "CSEA Study Materials", indent: true },
   { id: "document-checklist", label: "Document Checklist" },
   { id: "faq", label: "FAQ" },
-  { id: "downloads", label: "Downloads" },
-  { id: "videos", label: "Study Videos" },
+  ...(DOWNLOADS.length > 0 ? [{ id: "downloads", label: "Downloads" }] : []),
+  ...(VIDEOS.length > 0 ? [{ id: "videos", label: "Study Videos" }] : []),
 ];
 
 function ResourcesTOC() {
@@ -527,12 +279,19 @@ export default function ResourcesPage() {
               >
                 <Card className="overflow-hidden hover-elevate h-full flex flex-col">
                   <div className="relative overflow-hidden bg-muted aspect-[3/4]">
-                    <img
-                      src={material.img}
-                      alt={material.imgAlt}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      data-testid={`img-study-material-${i}`}
-                    />
+                    {material.img ? (
+                      <img
+                        src={material.img}
+                        alt={material.imgAlt}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        data-testid={`img-study-material-${i}`}
+                      />
+                    ) : (
+                      <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-4 text-center bg-gradient-to-br from-primary/15 to-accent/20" data-testid={`img-study-material-${i}`}>
+                        <BookOpen className="h-10 w-10 text-foreground/70" />
+                        <span className="text-xs font-semibold text-foreground/80">{material.title}</span>
+                      </div>
+                    )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3">
                       <div className="flex items-center gap-1.5 text-white text-xs font-semibold">
                         <material.ctaIcon className="h-3.5 w-3.5" />
@@ -832,6 +591,7 @@ export default function ResourcesPage() {
         </div>
       </section>
 
+      {DOWNLOADS.length > 0 && (
       <section className="py-16 md:py-20 bg-card" data-testid="section-downloads" id="downloads">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
@@ -875,7 +635,9 @@ export default function ResourcesPage() {
           </div>
         </div>
       </section>
+      )}
 
+      {VIDEOS.length > 0 && (
       <section className="py-16 md:py-20" data-testid="section-videos" id="videos">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
@@ -940,6 +702,7 @@ export default function ResourcesPage() {
           </div>
         </div>
       </section>
+      )}
 
         </main>
         <ResourcesTOC />

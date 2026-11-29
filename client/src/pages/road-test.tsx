@@ -1,7 +1,9 @@
+import { WHAT_TO_BRING, TEST_DAY_STEPS } from "@/content/state-tx";
 import { useRef, useEffect } from "react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import RoadTestImg from "@assets/RoadTest_1778969605856.webp";
+import { IMAGES } from "@/content/images";
+import { SCHOOL_NAME } from "@shared/site";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -48,37 +50,7 @@ const WHY_US = [
   },
 ];
 
-const WHAT_TO_BRING = [
-  { icon: FileText, label: "Valid Texas Learner's Permit", note: "Must not be expired" },
-  { icon: Shield, label: "ITTD Certificate", note: "Impact Texas Drivers — must be less than 90 days old" },
-  { icon: Car, label: "Vehicle Registration", note: "Current Texas registration for the test vehicle" },
-  { icon: CheckCircle, label: "Proof of Insurance", note: "Financial responsibility for the test vehicle" },
-  { icon: ClipboardList, label: "Photo ID", note: "Government-issued or school-issued ID" },
-  { icon: Users, label: "VOE Form (teens only)", note: "Verification of Enrollment — dated within 30 days" },
-];
 
-const TEST_DAY_STEPS = [
-  {
-    title: "Check In at Our Location",
-    detail: "Arrive 10 minutes early. Bring all required documents. Our staff will verify your paperwork and get you set up with an examiner.",
-  },
-  {
-    title: "Vehicle Inspection",
-    detail: "The examiner does a quick check of the test vehicle: lights, signals, horn, mirrors, tires, and wipers must all be operational.",
-  },
-  {
-    title: "Pre-Drive Controls Check",
-    detail: "Seated in the driver's seat, you'll be asked to identify vehicle controls — dashboard indicators, emergency brake, defroster, etc.",
-  },
-  {
-    title: "Behind-the-Wheel Test",
-    detail: "Approximately 15–20 minutes of driving. Examiners evaluate: turns, lane changes, intersections, parking, speed, and observation habits.",
-  },
-  {
-    title: "Results & Next Steps",
-    detail: "Your examiner reviews your score sheet immediately. Pass: we submit results to DPS and you can get your license. Fail: we explain what to work on and you can retest.",
-  },
-];
 
 const TIPS = [
   "Practice in the same area where you'll test — same roads, same conditions",
@@ -93,7 +65,7 @@ const TIPS = [
 
 export default function RoadTestPage() {
   const { data: school } = useSchool();
-  const schoolName = school?.tenant?.name || "All Ages Driving School";
+  const schoolName = school?.tenant?.name || SCHOOL_NAME;
 
   useEffect(() => {
     document.title = `Road Test | ${schoolName}`;
@@ -224,8 +196,8 @@ export default function RoadTestPage() {
             </div>
             <div className="overflow-hidden rounded-2xl shadow-2xl">
               <img
-                src={RoadTestImg}
-                alt="Road test at All Ages Driving School"
+                src={IMAGES.roadTest}
+                alt="Student driver on a road test"
                 className="w-full h-72 lg:h-full object-cover object-center"
                 data-testid="img-road-test"
               />

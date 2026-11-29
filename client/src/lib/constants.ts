@@ -1,59 +1,17 @@
 export type { PackageLanguage, PackageAudience, PackageTier } from "@shared/schema";
 import type { PackageLanguage, PackageAudience, PackageTier } from "@shared/schema";
+import { STATE } from "@/content/state-tx";
+export { SCHOOL_NAME as FALLBACK_SCHOOL_NAME } from "@shared/site";
+export { FALLBACK_LOCATION_PHONES, ABOUT_MISSION, ABOUT_STORY, TAGLINE, HERO_SUBTITLE } from "@/content/school";
+export { TEEN_ROAD_TEST_REQUIREMENTS, ADULT_ROAD_TEST_REQUIREMENTS, FEATURES } from "@/content/state-tx";
 
-export const FALLBACK_SCHOOL_NAME = "All Ages Driving School";
-// Last resort only, for when the locations API can't be reached. Normal display
-// reads each location's phone from the API (see components/location-phones.tsx).
-export const FALLBACK_LOCATION_PHONES = [
-  { id: "cypress", label: "Cypress", phone: "281-859-3100" },
-  { id: "pasadena", label: "Pasadena", phone: "713-947-7322" },
-  { id: "sugar-land", label: "Sugar Land", phone: "281-948-3800" },
-];
 
-export const ABOUT_MISSION = `We are dedicated to providing the highest quality driver education in Texas. Our mission is to develop safe, confident, and responsible drivers through comprehensive instruction that meets and exceeds TDLR standards. Every student who completes our program leaves with the skills, knowledge, and confidence to navigate Texas roads safely.`;
 
-export const ABOUT_STORY = `Founded with a passion for road safety and driver education, our school has been serving the Texas community with excellence. We believe that quality driver education is the foundation of safer roads and communities. Our state-of-the-art facilities, experienced instructors, and proven curriculum set us apart as a leader in Texas driving education.`;
 
-export const TAGLINE = "Your Road to Confidence Starts Here";
 
-export const TEEN_ROAD_TEST_REQUIREMENTS = [
-  "Complete both Phase 1 (classroom) and Phase 2 (in-car) — receive your DE-964 certificate",
-  "30-Hour Parent Log completed (includes 10 hours of nighttime driving)",
-  "At least 16 years old but under 18, with a valid learner's permit held for 6+ months",
-  "ITTD Impact Texas Drivers certificate less than 90 days old",
-  "VOE form dated no more than 30 days before road test",
-  "Proof of Texas vehicle registration and financial responsibility (insurance)",
-  "After passing: parent brings results + documents to DPS for the Provisional Driver License",
-];
 
-export const ADULT_ROAD_TEST_REQUIREMENTS = [
-  "Valid Texas learner's permit (not expired)",
-  "ITTD Impact Texas Drivers certificate less than 90 days old",
-  "Proof of Texas vehicle registration and financial responsibility (insurance)",
-  "Must have held a learner's permit for at least 6 months if under 25",
-  "Government-issued photo ID",
-  "After passing: take results to DPS to receive your Texas Driver License",
-];
 
-export const HERO_SUBTITLE = "TDLR-certified driver education in Texas. Expert instructors, flexible scheduling, and a proven track record of success.";
 
-export const FEATURES = [
-  {
-    title: "TDLR Certified",
-    description: "Fully licensed and approved by the Texas Department of Licensing and Regulation for quality driver education.",
-    icon: "Shield" as const,
-  },
-  {
-    title: "Flexible Scheduling",
-    description: "Choose from a variety of class times and session options that fit your busy schedule.",
-    icon: "Calendar" as const,
-  },
-  {
-    title: "Expert Instructors",
-    description: "Learn from experienced, patient instructors dedicated to building safe, confident drivers.",
-    icon: "GraduationCap" as const,
-  },
-];
 
 export function formatPrice(cents: number): string {
   return `$${(cents / 100).toFixed(2)}`;
@@ -100,7 +58,7 @@ export function getAgeLabel(min: number | null | undefined, max: number | null |
   if (min && max) return `Ages ${min}–${max}`;
   if (min) return `${min}+`;
   if (max) return `Up to ${max}`;
-  return "All ages";
+  return "Any age";
 }
 
 export function getPackageAgeMin(pkg: { ageRestrictionMin?: number | null; ageMin?: number | null }): number | null {
@@ -130,8 +88,8 @@ export function normalizeTestimonials(data: unknown): ApiTestimonial[] {
 
 export function getInstructionMethodLabel(method: string): string {
   switch (method) {
-    case "SEQUENTIAL": return "Texas TDLR Approved — Sequential";
-    case "CONCURRENT": return "Texas TDLR Approved — Concurrent";
+    case "SEQUENTIAL": return `${STATE.regulatorApproval} — Sequential`;
+    case "CONCURRENT": return `${STATE.regulatorApproval} — Concurrent`;
     default: return "";
   }
 }

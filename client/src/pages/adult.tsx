@@ -1,6 +1,7 @@
+import { ADULT_LICENSE_STEPS } from "@/content/state-tx";
 import { useRef } from "react";
 import { Link } from "wouter";
-import AdultEducationImg from "@assets/AdultEducation_1778969605854.webp";
+import { IMAGES } from "@/content/images";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -11,28 +12,6 @@ import {
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { LocationPackageTabs } from "@/components/location-package-tabs";
 
-const LICENSE_STEPS = [
-  {
-    icon: BookOpen,
-    title: "Complete the 6-Hour Permit Class",
-    detail: "Attend one Saturday class at any of our locations. Pass the written exam at the end and receive your ADE-1317 completion form. Available in English and Spanish.",
-  },
-  {
-    icon: MapPin,
-    title: "Visit Your Local DPS Office",
-    detail: "Bring your ADE-1317 form plus a government-issued ID (or Birth Certificate) and your Social Security Number. DPS will take your fingerprints and photo for your learner's license.",
-  },
-  {
-    icon: Car,
-    title: "Complete In-Car Driving Lessons (If Required)",
-    detail: "Book your behind-the-wheel sessions with one of our certified instructors. We prepare you for both city and highway driving, not just the road test.",
-  },
-  {
-    icon: Award,
-    title: "Take Your Road Test — Skip the DPS Wait",
-    detail: "We are DPS-authorized to administer road tests on-site. Most DPS offices have waiting lists that stretch months. We'll get you tested and licensed faster.",
-  },
-];
 
 export default function AdultPage() {
   const heroRef = useScrollReveal();
@@ -50,7 +29,7 @@ export default function AdultPage() {
       >
         <div
           className="absolute inset-0 bg-cover bg-center transition-transform duration-[8000ms] hover:scale-105"
-          style={{ backgroundImage: `url('${AdultEducationImg}')` }}
+          style={{ backgroundImage: `url('${IMAGES.adult}')` }}
         />
         <div className="absolute inset-0 bg-gradient-to-br from-primary/90 via-primary/75 to-primary/50" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_hsl(var(--accent)/0.3),_transparent_60%)]" />
@@ -111,7 +90,7 @@ export default function AdultPage() {
         <div className="relative">
           <div className="hidden md:block absolute left-[39px] top-10 bottom-10 w-0.5 bg-border" aria-hidden />
           <div className="space-y-6">
-            {LICENSE_STEPS.map((step, i) => (
+            {ADULT_LICENSE_STEPS.map((step, i) => (
               <div key={i} className="flex gap-5" data-testid={`adult-step-${i}`}>
                 <div className="flex flex-col items-center shrink-0">
                   <div className="w-[78px] h-[78px] rounded-2xl bg-primary/10 border-2 border-primary/20 flex flex-col items-center justify-center shrink-0 z-10">

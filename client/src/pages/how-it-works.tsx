@@ -62,7 +62,7 @@ const CTX_NODES: DiagramNode[] = [
   },
   {
     id: "system",
-    label: "All Ages Driving School Website",
+    label: "DFW Driving School Website",
     sublabel:
       "React SPA  +  Express.js Proxy Server\nVite · TypeScript · TanStack Query · Tailwind\n8 customer-facing pages\nAll data sourced from Drivorata API",
     x: 290, y: 280, w: 480, h: 230,

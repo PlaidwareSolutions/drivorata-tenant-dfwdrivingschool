@@ -1,6 +1,7 @@
+import { TEEN_PERMIT_DOCUMENTS, DL15_URL } from "@/content/state-tx";
 import { useRef } from "react";
 import { Link } from "wouter";
-import TeenEducationImg from "@assets/TeenEducation_1778969605856.webp";
+import { IMAGES } from "@/content/images";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -12,45 +13,7 @@ import { TEEN_ROAD_TEST_REQUIREMENTS } from "@/lib/constants";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { LocationPackageTabs } from "@/components/location-package-tabs";
 
-const DL15_URL = "https://www.dps.texas.gov/internetforms/Forms/DL-15.pdf";
 
-const DOCUMENTS = [
-  {
-    label: "Proof of Identification",
-    detail: "Birth Certificate",
-    link: DL15_URL,
-  },
-  {
-    label: "Proof of Social Security Number",
-    detail: "SSN card or document",
-    link: DL15_URL,
-  },
-  {
-    label: "Proof of US Citizenship or Legal Residency",
-    detail: "Passport, visa, or citizenship docs",
-    link: DL15_URL,
-  },
-  {
-    label: "Proof of Texas Residency",
-    detail: "Utility bill, bank statement, etc.",
-    link: DL15_URL,
-  },
-  {
-    label: "Verification of Enrollment & Attendance (VOE)",
-    detail: "Required to verify school enrollment",
-    link: "https://www.tdlr.texas.gov/driver/forms/VOE.pdf",
-  },
-  {
-    label: "DPS DL-15 Document Checklist",
-    detail: "Download and check off before your visit",
-    link: DL15_URL,
-  },
-  {
-    label: "Schedule DPS appointment - Location",
-    detail: "Book your DPS appointment online",
-    link: "https://www.dps.texas.gov/section/driver-license/driver-license-services-appointments",
-  },
-];
 
 
 export default function TeenPage() {
@@ -70,7 +33,7 @@ export default function TeenPage() {
       >
         <div
           className="absolute inset-0 bg-cover bg-center transition-transform duration-[8000ms] hover:scale-105"
-          style={{ backgroundImage: `url('${TeenEducationImg}')` }}
+          style={{ backgroundImage: `url('${IMAGES.teen}')` }}
         />
         <div className="absolute inset-0 bg-gradient-to-br from-primary/90 via-primary/75 to-primary/50" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_hsl(var(--accent)/0.3),_transparent_60%)]" />
@@ -224,7 +187,7 @@ export default function TeenPage() {
               </div>
               <p className="text-muted-foreground mb-6">Bring the following documents to your local DPS office to obtain your learner's permit after day 3 of the classroom phase.</p>
               <div className="space-y-3">
-                {DOCUMENTS.map((doc, i) => (
+                {TEEN_PERMIT_DOCUMENTS.map((doc, i) => (
                   <a
                     key={i}
                     href={doc.link}

@@ -2,9 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { useEffect, useRef, useState } from "react";
 import { useSchool } from "@/hooks/use-school";
-import InstructorLedImg from "@assets/InstructorLed_1778969605855.webp";
-import InstructorContdEducationImg from "@assets/InstructorContdEducation_1778969605855.webp";
-import TexasDPSImpactImg from "@assets/TexasDPSImpact_1778969605857.webp";
+import { IMAGES } from "@/content/images";
 import { useScrollReveal, useScrollRevealMany } from "@/hooks/use-scroll-reveal";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -233,7 +231,7 @@ export default function AboutPage() {
             </div>
             <div className="reveal overflow-hidden rounded-2xl shadow-xl">
               <img 
-                src={InstructorContdEducationImg}
+                src={IMAGES.continuingEducation}
                 alt="Instructor-led continuing education"
                 className="h-full min-h-[320px] object-cover w-full transition-transform duration-[8000ms] hover:scale-110"
               />
@@ -288,7 +286,7 @@ export default function AboutPage() {
             <div className="flex flex-col items-center gap-6" data-testid="empty-instructors">
               <div className="w-full max-w-sm overflow-hidden rounded-2xl shadow-lg">
                 <img
-                  src={InstructorLedImg}
+                  src={IMAGES.instructorLed}
                   alt="Instructor-led driving education"
                   className="w-full h-56 object-cover"
                   data-testid="img-instructor-led-fallback"
@@ -384,7 +382,7 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
             <div className="overflow-hidden rounded-2xl shadow-xl">
               <img
-                src={TexasDPSImpactImg}
+                src={IMAGES.stateImpact}
                 alt="Texas DPS impact and compliance"
                 className="w-full h-64 object-cover transition-transform duration-[8000ms] hover:scale-110"
                 data-testid="img-texas-dps-impact"

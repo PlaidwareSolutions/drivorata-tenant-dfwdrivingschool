@@ -1,6 +1,6 @@
-// Railway IaC for the All Ages Driving School storefront.
+// Railway IaC for the DFW Driving School storefront.
 //
-//   railway link          # link this directory to the allagesdrivingschool project
+//   railway link          # link this directory to the dfwdrivingschool project
 //   railway config plan   # preview changes (ALWAYS run first and read it)
 //   railway config apply  # apply after reviewing the plan
 //
@@ -41,12 +41,12 @@ export default defineRailway(() => {
       DRIVORATA_URL: "https://drivorata.com",
       // Fallback only: the live slug is resolved from the API key via
       // GET /api/public/me at startup and refreshed periodically.
-      SCHOOL_SLUG: "all-ages-driving",
+      SCHOOL_SLUG: "dfw-driving-school",
       DRIVORATA_API_KEY: secret(
         "Bearer key for the Drivorata /api/public API (tenant 28). Copy from Replit Secrets.",
       ),
       // Canonical origin for canonical links, sitemap.xml and JSON-LD.
-      PUBLIC_SITE_URL: "https://allagesdrivingschool.com",
+      PUBLIC_SITE_URL: "https://dfwdrivingschool.com",
       // Analytics (optional; unset = no tag loaded). Set in the dashboard.
       GA4_MEASUREMENT_ID: secret("GA4 measurement ID, e.g. G-XXXXXXXXXX. Optional."),
       GOOGLE_ADS_ID: secret("Google Ads tag ID, e.g. AW-123456789. Optional."),
@@ -54,5 +54,5 @@ export default defineRailway(() => {
     },
   });
 
-  return project("allagesdrivingschool", { resources: [web] });
+  return project("dfwdrivingschool", { resources: [web] });
 });

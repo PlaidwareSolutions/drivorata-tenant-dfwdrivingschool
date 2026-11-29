@@ -11,13 +11,13 @@ The storefront is stateless: no database, no volumes, no cron. One service.
 
 ## 1. Railway
 
-Project `allagesdrivingschool`, service `storefront`, deployed from
+Project `dfwdrivingschool`, service `storefront`, deployed from
 `PlaidwareSolutions/drivorata-tenant-claude` `main` with the repo `Dockerfile`.
 
 Everything except domains is declared in [.railway/railway.ts](../.railway/railway.ts):
 
 ```sh
-railway link            # select the allagesdrivingschool project
+railway link            # select the dfwdrivingschool project
 railway config plan     # ALWAYS first — read the whole plan
 railway config apply
 ```
@@ -38,11 +38,11 @@ railway config apply
 | Variable | Value / notes |
 | --- | --- |
 | `DRIVORATA_URL` | `https://drivorata.com` (unchanged by either replatform) |
-| `DRIVORATA_API_KEY` | dashboard secret; the tenant's bearer key (from Replit Secrets). Boot fails without it. |
-| `SCHOOL_SLUG` | `all-ages-driving` — fallback only; live slug comes from `GET /api/public/me` |
+| `DRIVORATA_API_KEY` | dashboard secret; DFW's own tenant bearer key from drivorata.com (never another school's). Boot fails without it. |
+| `SCHOOL_SLUG` | `dfw-driving-school` — fallback only; live slug comes from `GET /api/public/me` |
 | `NODE_ENV` | `production` |
 | `PORT` | injected by Railway; server binds `0.0.0.0`, defaults to 5000 |
-| `PUBLIC_SITE_URL` | `https://allagesdrivingschool.com`; origin for canonical links, `sitemap.xml` and JSON-LD |
+| `PUBLIC_SITE_URL` | `https://dfwdrivingschool.com`; origin for canonical links, `sitemap.xml` and JSON-LD |
 | `GA4_MEASUREMENT_ID` | optional, `G-…`. Unset means no Google tag is loaded at all. |
 | `GOOGLE_ADS_ID` | optional, `AW-…` (Google Ads tag) |
 | `GOOGLE_ADS_CONVERSION_LABEL` | optional; with `GOOGLE_ADS_ID`, the purchase conversion is sent on paid checkouts |
@@ -69,12 +69,12 @@ the storefront. Railway healthcheck path `/api/health`, timeout 120 s.
 
 ## 2. Cloudflare + domains
 
-The `allagesdrivingschool.com` zone lives on Cloudflare (onboarded from
+The `dfwdrivingschool.com` zone lives on Cloudflare (onboarded from
 GoDaddy DNS during the migration — GoDaddy can't CNAME an apex and Railway has
 no static IP, so Cloudflare's root-CNAME flattening is required).
 
-1. `railway domain allagesdrivingschool.com` and
-   `railway domain www.allagesdrivingschool.com` — each prints a CNAME target
+1. `railway domain dfwdrivingschool.com` and
+   `railway domain www.dfwdrivingschool.com` — each prints a CNAME target
    plus a `_railway-verify` TXT record. **Both records are required**: Railway
    routes strictly by Host, and an unregistered hostname 404s with
    `x-railway-fallback: true` no matter what DNS says.
@@ -91,7 +91,7 @@ codes prove nothing. Compare content types:
 | Probe | Expect |
 | --- | --- |
 | `/api/health` | `200` + `application/json`, slug present |
-| `/api/definitely-not-a-route` | `404` + `application/json` (old Replit build: `200` + `text/html`) |
+| `/api/definitely-not-a-route` | `404` + `application/json` |
 | `/` | `200` + `text/html` |
 | `/api/packages` | `application/json`, non-empty array |
 

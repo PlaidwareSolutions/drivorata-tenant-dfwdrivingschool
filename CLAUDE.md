@@ -1,6 +1,8 @@
 # CLAUDE.md
 
-Tenant storefront for All Ages Driving School on the Drivorata platform.
+Tenant storefront for DFW Driving School (Plano, Frisco East) on the Drivorata
+platform. School copy lives in `shared/site.ts` and `client/src/content/`;
+Texas wording only in `client/src/content/state-tx.ts`.
 **Stateless proxy** — no database, no sessions. Every `/api/*` route forwards
 to `https://drivorata.com/api/public/*` with the bearer key added server-side.
 
@@ -33,5 +35,5 @@ to `https://drivorata.com/api/public/*` with the bearer key added server-side.
 
 ## Docs
 
-`docs/DEPLOYMENT.md` (Railway + Cloudflare), `docs/MIGRATION-RUNBOOK.md`
-(Replit → Railway cutover, DNS, rollback).
+`docs/DEPLOYMENT.md` (Railway + Cloudflare), `docs/DFW-STOREFRONT-REQUIREMENTS.md`
+(DFW-0 to DFW-9).

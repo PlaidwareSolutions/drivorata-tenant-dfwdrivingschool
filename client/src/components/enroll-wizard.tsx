@@ -1630,7 +1630,7 @@ export default function EnrollWizard({ audience }: { audience: Audience }) {
 
       // Filter to only sessions whose time-of-day matches the cohort's slot.
       // Every Drivorata cohort has a fixed daily time (encoded in the offering
-      // name, e.g. "Cypress,TX — 2026-06-22 18:00"), so sessions from other
+      // name, e.g. "Plano,TX — 2026-06-22 18:00"), so sessions from other
       // cohorts at the same location will have different hours/minutes.
       if (selectedOffering?.startsAt) {
         const cohortDate = new Date(selectedOffering.startsAt);

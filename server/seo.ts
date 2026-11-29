@@ -1,3 +1,4 @@
+import { SITE_URL as DEFAULT_SITE_URL } from "@shared/site";
 import type { Express } from "express";
 import { getSchoolForSeo, type SeoSchool } from "./routes";
 import { ROUTES, routeMeta } from "@shared/route-meta";
@@ -6,7 +7,7 @@ import { ROUTES, routeMeta } from "@shared/route-meta";
 // DrivingSchool JSON-LD per location, and the analytics bootstrap. Crawlers and
 // link previews see these without running JavaScript.
 
-const SITE_URL = (process.env.PUBLIC_SITE_URL || "https://allagesdrivingschool.com").replace(/\/+$/, "");
+const SITE_URL = (process.env.PUBLIC_SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, "");
 function escapeHtml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
