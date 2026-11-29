@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "replatform/**"]
+  pull_request:
+
+jobs:
+  check:
+    name: Type-check and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+
+  docker:
+    name: Docker image builds and boots
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t storefront:ci .
+      - name: Boot the image and probe /api/health
+        run: |
+          docker run -d --name storefront -p 5000:5000 \
+            -e DRIVORATA_API_KEY=ci-dummy -e SCHOOL_SLUG=ci-test storefront:ci
+          for i in $(seq 1 20); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:5000/api/health || true)
+            if [ "$code" = "200" ]; then echo "health: $code"; exit 0; fi
+            sleep 1
+          done
+          docker logs storefront; exit 1
+      - name: Verify content types (SPA answers 200 everywhere, so status codes alone prove nothing)
+        run: |
+          set -e
+          ct_root=$(curl -s -o /dev/null -w '%{content_type}' http://127.0.0.1:5000/)
+          echo "/ -> $ct_root"
+          echo "$ct_root" | grep -q "text/html"
+          code_api=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:5000/api/nonexistent)
+          ct_api=$(curl -s -o /dev/null -w '%{content_type}' http://127.0.0.1:5000/api/nonexistent)
+          echo "/api/nonexistent -> $code_api $ct_api"
+          [ "$code_api" = "404" ]
+          echo "$ct_api" | grep -q "application/json"
