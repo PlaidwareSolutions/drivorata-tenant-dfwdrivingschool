@@ -21,7 +21,7 @@ const secret = (description: string) => ({ description, preserveExisting: true }
 
 export default defineRailway(() => {
   const web = service("storefront", {
-    source: github("PlaidwareSolutions/drivorata-tenant-claude", {
+    source: github("PlaidwareSolutions/drivorata-tenant-dfwdrivingschool", {
       branch: "main",
     }),
     build: { builder: "DOCKERFILE", dockerfilePath: "Dockerfile" },
@@ -43,10 +43,14 @@ export default defineRailway(() => {
       // GET /api/public/me at startup and refreshed periodically.
       SCHOOL_SLUG: "dfw-driving-school",
       DRIVORATA_API_KEY: secret(
-        "Bearer key for the Drivorata /api/public API (tenant 28). Copy from Replit Secrets.",
+        "DFW's own bearer key for the Drivorata /api/public API (drivorata.com Platform > Tenants > DFW > API keys).",
       ),
       // Canonical origin for canonical links, sitemap.xml and JSON-LD.
-      PUBLIC_SITE_URL: "https://dfwdrivingschool.com",
+      // Interim preview host until dfwdrivingschool.com is cut over
+      // (docs/DEPLOYMENT.md, "Interim domain"); then set the real domain and
+      // drop SITE_NOINDEX.
+      PUBLIC_SITE_URL: "https://dfw.drivorata.com",
+      SITE_NOINDEX: "1",
       // Analytics (optional; unset = no tag loaded). Set in the dashboard.
       GA4_MEASUREMENT_ID: secret("GA4 measurement ID, e.g. G-XXXXXXXXXX. Optional."),
       GOOGLE_ADS_ID: secret("Google Ads tag ID, e.g. AW-123456789. Optional."),

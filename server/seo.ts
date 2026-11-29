@@ -8,6 +8,10 @@ import { ROUTES, routeMeta } from "@shared/route-meta";
 // link previews see these without running JavaScript.
 
 const SITE_URL = (process.env.PUBLIC_SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, "");
+// Preview hosts (e.g. dfw.drivorata.com before the cutover): every page says
+// noindex and robots.txt disallows everything, so the preview never competes
+// with dfwdrivingschool.com in search.
+const NOINDEX = /^(1|true|yes)$/i.test(process.env.SITE_NOINDEX ?? "");
 function escapeHtml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
@@ -85,7 +89,7 @@ export async function renderHead(template: string, path: string): Promise<{ html
     .replace(/<meta property="og:url" content="[^"]*"\s*\/?>/, `<meta property="og:url" content="${escapeHtml(url)}" />`);
 
   const extra: string[] = [];
-  if (meta.index) extra.push(`<link rel="canonical" href="${escapeHtml(url)}" />`);
+  if (meta.index && !NOINDEX) extra.push(`<link rel="canonical" href="${escapeHtml(url)}" />`);
   else extra.push(`<meta name="robots" content="noindex" />`);
 
   if (meta.jsonLd) {
@@ -104,6 +108,10 @@ export async function renderHead(template: string, path: string): Promise<{ html
 
 export function registerSeoRoutes(app: Express) {
   app.get("/robots.txt", (_req, res) => {
+    if (NOINDEX) {
+      res.type("text/plain").send("User-agent: *\nDisallow: /\n");
+      return;
+    }
     const disallow = Object.entries(ROUTES).filter(([, m]) => !m.index).map(([p]) => `Disallow: ${p}`);
     res.type("text/plain").send(
       ["User-agent: *", "Allow: /", ...disallow, "Disallow: /api/", "", `Sitemap: ${SITE_URL}/sitemap.xml`, ""].join("\n"),
