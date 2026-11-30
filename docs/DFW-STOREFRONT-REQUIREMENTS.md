@@ -219,6 +219,15 @@ or account payload. `/api/health` is unaffected.
 
 **Depends on:** backend SCH-4 auth design.
 
+**Built (2026-11-30):** sign-in uses the backend's 6-digit email code
+(`/student/login-code`, `/student/session`) rather than a magic link. The
+proxy keeps the token in an `HttpOnly`, `SameSite=Lax` cookie scoped to
+`/api/account` (Secure in production) and forwards it as `X-Student-Token`;
+see `server/account-routes.ts`. `/account` shows the family view
+(`/student/family`): one balance, "what needs you", and per child the step
+N of M with its next action (DFW-5, summary form), next lesson, instructor's
+last note and hours left.
+
 ### DFW-4: Self-booking
 
 **Backend:** SCH-4 (published slots, booking limits), SCH-3 (pair seats for

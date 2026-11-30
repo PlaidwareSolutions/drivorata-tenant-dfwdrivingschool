@@ -6,7 +6,8 @@ import { useActiveLocationId, withLocation } from "@/hooks/use-location-preferen
 import type { AnnouncementData } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { LocationPhoneLinks, CallLocationsButton } from "@/components/location-phones";
-import { Menu, X, Phone, Mail, MapPin, Clock, ChevronRight } from "lucide-react";
+import { Menu, X, Phone, Mail, MapPin, Clock, ChevronRight, UserRound } from "lucide-react";
+import { useAccountStatus } from "@/hooks/use-account";
 import { SiFacebook, SiInstagram, SiGoogle } from "react-icons/si";
 
 const LOCATION_AWARE_PATHS = new Set(["/packages", "/online-courses", "/schedule"]);
@@ -89,6 +90,7 @@ function Header({ showAnnouncement }: { showAnnouncement: boolean }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [location] = useLocation();
+  const signedIn = !!useAccountStatus().data?.signedIn;
   const { data: school } = useSchool();
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const activeLocationId = useActiveLocationId();
@@ -185,6 +187,11 @@ function Header({ showAnnouncement }: { showAnnouncement: boolean }) {
             </nav>
 
             <div className="hidden md:flex items-center gap-3">
+              <Link href={signedIn ? "/account" : "/account/sign-in"} data-testid="link-account-header">
+                <span className={navLinkClass(location.startsWith("/account"))}>
+                  <UserRound className="h-4 w-4 inline mr-1 -mt-0.5" />{signedIn ? "My account" : "Sign in"}
+                </span>
+              </Link>
               <Link href="/schedule">
                 {isHeroMode ? (
                   <Button
@@ -245,7 +252,12 @@ function Header({ showAnnouncement }: { showAnnouncement: boolean }) {
                 </Link>
               );
             })}
-            <div className="pt-2">
+            <div className="pt-2 space-y-2">
+              <Link href={signedIn ? "/account" : "/account/sign-in"}>
+                <Button variant="outline" className="w-full" onClick={() => setMobileOpen(false)} data-testid="button-account-mobile">
+                  <UserRound className="h-4 w-4 mr-2" />{signedIn ? "My account" : "Student and parent sign in"}
+                </Button>
+              </Link>
               <Link href="/schedule">
                 <Button className="w-full" onClick={() => setMobileOpen(false)} data-testid="button-enroll-mobile">
                   Enroll Now

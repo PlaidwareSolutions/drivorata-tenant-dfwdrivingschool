@@ -22,6 +22,8 @@ import PackagesPage from "@/pages/packages";
 import TestimonialsPage from "@/pages/testimonials";
 import AboutPage from "@/pages/about";
 import SchedulePage from "@/pages/schedule";
+import AccountHomePage from "@/pages/account/home";
+import AccountSignInPage from "@/pages/account/sign-in";
 import NotFound from "@/pages/not-found";
 import { trackPageView } from "@/lib/analytics";
 import { routeMeta } from "@shared/route-meta";
@@ -63,6 +65,8 @@ function Router() {
         <Route path="/testimonials" component={TestimonialsPage} />
         <Route path="/about" component={AboutPage} />
         <Route path="/schedule" component={SchedulePage} />
+        <Route path="/account" component={AccountHomePage} />
+        <Route path="/account/sign-in" component={AccountSignInPage} />
         {/* Redirects from retired routes */}
         <Route path="/enroll"><EnrollRedirect /></Route>
         <Route path="/how-it-works"><Redirect to="/" /></Route>
