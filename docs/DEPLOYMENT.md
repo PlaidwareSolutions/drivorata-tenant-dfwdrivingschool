@@ -131,3 +131,24 @@ card/PayPal, contact form posts (rate-limited: 5/hour/IP), images on
   or state to coordinate.
 - **Slug renames**: picked up automatically within 10 minutes via
   `/api/public/me`; no action needed.
+
+## 5. Practice storefront (`practice-dfw.drivorata.com`)
+
+A second Railway service, `practice-storefront`, runs the same code against
+the **practice school** (slug `dfw-driving-school-practice`) so owners can
+run the family scenarios of the test guide without touching real students or
+money. It is declared next to `storefront` in `.railway/railway.ts`.
+
+- **Key**: `DRIVORATA_API_KEY` must be the practice school's key (Platform >
+  Tenants > DFW Driving School (practice) > API keys). **Never DFW's real
+  key** — the practice school only has sandbox card settings, and its
+  made-up students (`@preview.drivorata.com`) are never emailed.
+- **Variables**: `SCHOOL_SLUG=dfw-driving-school-practice`,
+  `PUBLIC_SITE_URL=https://practice-dfw.drivorata.com`, `SITE_NOINDEX=1`
+  (keep it; this site must never be indexed).
+- **DNS** (Cloudflare, drivorata.com zone, dns-only): CNAME `practice-dfw` to
+  the Railway target shown on the service's domain, plus the
+  `_railway-verify.practice-dfw` TXT record.
+- **Reset**: "Start over" in the practice school's office keeps its id, slug
+  and API keys, so the storefront keeps working after a reset.
+- Verify with the same probes as section 3.

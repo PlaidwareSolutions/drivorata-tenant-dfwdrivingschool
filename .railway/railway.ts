@@ -58,5 +58,35 @@ export default defineRailway(() => {
     },
   });
 
-  return project("dfwdrivingschool", { resources: [web] });
+  // The practice storefront: the same code pointed at DFW's practice school
+  // (drivorata.com Settings > School > Practice school), so owners can test the
+  // family side with made-up students. Domain: practice-dfw.drivorata.com.
+  const practice = service("practice-storefront", {
+    source: github("PlaidwareSolutions/drivorata-tenant-dfwdrivingschool", {
+      branch: "main",
+    }),
+    build: { builder: "DOCKERFILE", dockerfilePath: "Dockerfile" },
+    deploy: {
+      startCommand: "node dist/index.cjs",
+      healthcheckPath: "/api/health",
+      healthcheckTimeout: 120,
+      numReplicas: 1,
+      restartPolicyType: "ON_FAILURE",
+      restartPolicyMaxRetries: 5,
+      drainingSeconds: 15,
+    },
+    env: {
+      NODE_ENV: "production",
+      DRIVORATA_URL: "https://drivorata.com",
+      SCHOOL_SLUG: "dfw-driving-school-practice",
+      DRIVORATA_API_KEY: secret(
+        "The PRACTICE school's bearer key (drivorata.com Platform > Tenants > DFW Driving School (practice) > API keys). Never DFW's real key.",
+      ),
+      PUBLIC_SITE_URL: "https://practice-dfw.drivorata.com",
+      // Never indexed: it is a test copy.
+      SITE_NOINDEX: "1",
+    },
+  });
+
+  return project("dfwdrivingschool", { resources: [web, practice] });
 });
