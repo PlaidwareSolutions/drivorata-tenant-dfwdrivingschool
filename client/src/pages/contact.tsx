@@ -14,6 +14,7 @@ import { FALLBACK_SCHOOL_NAME } from "@/lib/constants";
 import { LocationPhoneLinks, telHref } from "@/components/location-phones";
 import { useScrollReveal, useScrollRevealMany } from "@/hooks/use-scroll-reveal";
 import type { Location } from "@shared/schema";
+import { SUPPORT_REASONS } from "@/content/journeys";
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
@@ -29,6 +30,8 @@ export default function ContactPage() {
   const contentRef = useRef<HTMLDivElement>(null);
   useScrollRevealMany(contentRef, ".reveal");
   const honeypotRef = useRef<HTMLInputElement>(null);
+  const [reason, setReason] = useState<string>(SUPPORT_REASONS[0]);
+  const [locationName, setLocationName] = useState<string>("");
 
   const schoolName = school?.tenant?.name || FALLBACK_SCHOOL_NAME;
   // Only the school email from the API; no hardcoded fallback address.
@@ -41,7 +44,9 @@ export default function ContactPage() {
 
   const mutation = useMutation({
     mutationFn: async (data: ContactMessage) => {
-      const payload = { ...data, website: honeypotRef.current?.value ?? "" };
+      // The office sees where and why at the top of the message.
+      const header = [locationName && `Location: ${locationName}`, `I want to: ${reason}`].filter(Boolean).join("\n");
+      const payload = { ...data, message: `${header}\n\n${data.message}`, website: honeypotRef.current?.value ?? "" };
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -247,6 +252,21 @@ export default function ContactPage() {
                           </FormItem>
                         )}
                       />
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <label className="flex flex-col gap-2 text-sm font-medium">
+                          Location
+                          <select value={locationName} onChange={(e) => setLocationName(e.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" data-testid="select-contact-location">
+                            <option value="">Either location</option>
+                            {(locations ?? []).map((l) => <option key={l.id} value={l.name}>{l.name}</option>)}
+                          </select>
+                        </label>
+                        <label className="flex flex-col gap-2 text-sm font-medium">
+                          I want to
+                          <select value={reason} onChange={(e) => setReason(e.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" data-testid="select-contact-reason">
+                            {SUPPORT_REASONS.map((r) => <option key={r} value={r}>{r}</option>)}
+                          </select>
+                        </label>
+                      </div>
                       <FormField
                         control={form.control}
                         name="message"

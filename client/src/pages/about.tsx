@@ -25,7 +25,7 @@ import {
   Star,
   MessageSquare,
 } from "lucide-react";
-import { FALLBACK_SCHOOL_NAME, ABOUT_MISSION, ABOUT_STORY, normalizeTestimonials } from "@/lib/constants";
+import { FALLBACK_SCHOOL_NAME, ABOUT_MISSION, ABOUT_VISION, ABOUT_STORY, normalizeTestimonials } from "@/lib/constants";
 import type { ApiTestimonial } from "@/lib/constants";
 import type { Instructor } from "@shared/schema";
 
@@ -203,6 +203,8 @@ export default function AboutPage() {
                   <h2 className="text-2xl font-bold font-heading text-foreground">Our Mission</h2>
                 </div>
                 <p className="text-muted-foreground leading-relaxed">{ABOUT_MISSION}</p>
+                <h2 className="mt-8 mb-4 text-2xl font-bold font-heading text-foreground">Our Vision</h2>
+                <p className="text-muted-foreground leading-relaxed" data-testid="text-about-vision">{ABOUT_VISION}</p>
               </div>
               <div ref={valuesRef}>
                 <div className="flex items-center gap-2 mb-4">

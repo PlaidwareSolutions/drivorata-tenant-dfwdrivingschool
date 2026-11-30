@@ -1,12 +1,14 @@
-// Home: one question, "Who is driving?", with a tile for each path, then a
-// call-or-visit card for each location. Approved design, 2026-11-30.
+// Home: one question, "Who is driving?", with a tile for each path, why
+// families pick us, three reviews, then a call-or-visit card for each
+// location. Approved design, 2026-11-30.
 import { Link } from "wouter";
-import { ArrowRight, MapPin, Phone } from "lucide-react";
+import { ArrowRight, Check, Mail, MapPin, Phone } from "lucide-react";
 import { useSchool } from "@/hooks/use-school";
 import { useAccountStatus } from "@/hooks/use-account";
 import { telHref } from "@/components/location-phones";
 import { locationLabel } from "@/components/journey";
-import { HOME_TILES, LOCATION_EXTRAS } from "@/content/journeys";
+import { HOME_TILES, LOCATION_EXTRAS, LOCATION_EMAILS, HOME_POINTS, SERVICE_AREA } from "@/content/journeys";
+import { SCHOOL_REVIEWS } from "@/content/reviews";
 import { IMAGES } from "@/content/images";
 import { cn } from "@/lib/utils";
 
@@ -69,6 +71,31 @@ export default function HomePage() {
         </nav>
       </section>
 
+      <section aria-label="Why DFW Driving School" className="bg-white">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 md:py-12 flex flex-col gap-6">
+          <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4" data-testid="list-home-points">
+            {HOME_POINTS.map((t) => (
+              <li key={t} className="flex gap-2.5 text-[15px] font-semibold leading-snug text-[#111111]">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FFCC00]"><Check className="h-4 w-4" strokeWidth={3} aria-hidden="true" /></span>
+                {t}
+              </li>
+            ))}
+          </ul>
+          <div>
+            <h2 className="font-heading font-extrabold text-xl md:text-2xl text-[#111111] mb-3">What students say</h2>
+            <div className="grid gap-3 md:grid-cols-3">
+              {SCHOOL_REVIEWS.slice(0, 3).map((r) => (
+                <figure key={r.id} className="flex flex-col gap-2 rounded-[14px] border border-[#E2E1DA] bg-[#F6F5F0] p-4" data-testid={`home-review-${r.id}`}>
+                  <blockquote className="text-sm leading-relaxed text-[#111111]">“{r.quote}”</blockquote>
+                  <figcaption className="text-[13px] font-bold text-[#111111]">{r.name}{r.role && <span className="font-normal text-[#55554F]"> · {r.role}</span>}</figcaption>
+                </figure>
+              ))}
+            </div>
+            <Link href="/testimonials" className="mt-3 inline-block text-[15px] font-semibold text-[#111111] underline underline-offset-4">Read more reviews</Link>
+          </div>
+        </div>
+      </section>
+
       {locations.length > 0 && (
         <section aria-label="Locations" className="bg-[#F6F5F0]">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 md:py-12">
@@ -84,6 +111,11 @@ export default function HomePage() {
                       <span>{[l.address, extra?.suite].filter(Boolean).join(", ")}, {l.city}</span>
                     </span>
                     {extra?.hours && <span className="text-[13px] text-[#55554F]">{extra.hours}</span>}
+                    {LOCATION_EMAILS[l.id] && (
+                      <a href={`mailto:${LOCATION_EMAILS[l.id]}`} className="flex items-center gap-1.5 text-[13px] text-[#3D3D39] underline-offset-4 hover:underline" data-testid={`link-email-${l.id}`}>
+                        <Mail className="h-3.5 w-3.5" aria-hidden="true" /> {LOCATION_EMAILS[l.id]}
+                      </a>
+                    )}
                     {l.phone && (
                       <a
                         href={telHref(l.phone)}
@@ -97,7 +129,9 @@ export default function HomePage() {
                 );
               })}
             </div>
-            <p className="mt-6 text-center text-[13px] text-[#55554F]">State of Texas approved driver education</p>
+            <p className="mt-6 text-center text-[13px] leading-relaxed text-[#55554F]" data-testid="text-service-area">
+              State of Texas approved driver education for {SERVICE_AREA.cities.join(", ")}.
+            </p>
           </div>
         </section>
       )}

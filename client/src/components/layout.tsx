@@ -22,6 +22,7 @@ const NAV_LINKS = [
 const FOOTER_LINKS = [
   { href: "/schedule", label: "Class schedule" },
   { href: "/packages", label: "All prices" },
+  { href: "/policies", label: "Fees and policies" },
   { href: "/online-courses", label: "Online courses" },
   { href: "/locations", label: "Locations" },
   { href: "/resources", label: "Resources" },

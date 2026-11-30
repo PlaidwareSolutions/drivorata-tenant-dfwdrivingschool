@@ -453,3 +453,28 @@ the top questions, and one Enroll button pinned to the bottom on phones.
   as upsells of the parent package in Drivorata and the wizard offers them.
 - Still to come from the owner: logo file, photos, third location, the top
   questions per path, and which Plano weekday hours are right.
+
+## Content from the old site (built 2026-11-30)
+
+Everything dfwdrivingschool.com said that the new site didn't, now has a home
+(audit: Claude Doc "DFW content gap audit"):
+
+- `/policies` (new): cancellations, road-test changes and refunds, class
+  refunds, the teen 180-day contract and extensions, missed classes, payments,
+  other fees. Copy in `client/src/content/policies.ts`. Every path links to it.
+- `/road-test`: who can test (teen vs adult permit), the car check, fees, after
+  you pass (US citizen vs not), FAQ.
+- `/teen`: permit at 15 and license at 16, DPS permit documents, how the course
+  runs, early registration, Fast Track, classroom only, private lessons, lesson
+  rules.
+- `/adult`: permit class schedule pattern and online option, DPS permit
+  documents, lesson topics, single lessons, pick-up note.
+- Home: selling points, 3 reviews, service-area cities, location emails.
+  `/locations`: areas and ZIP codes. `/about`: mission and vision.
+  `/contact`: "I want to..." reason and location (prefixed to the message).
+  `/testimonials` and `/about` fall back to the old site's 8 reviews
+  (`content/reviews.ts`) while the API has none. `/online-courses` shows the
+  office's online courses (`OnlineOptions`) while the online catalog is empty.
+
+Conflicts in the old site were settled as: card fee 4%, road-test admin fee
+$35, Form 1317 at 18 to 24, extensions $35 / $75 / $90, late payment $25.

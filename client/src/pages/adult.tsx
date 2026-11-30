@@ -1,13 +1,17 @@
 // Adult path: 4 steps, the 6-hour permit class (required at 18 to 24), and a
 // lesson package built from hours plus the road test, priced at the chosen
-// location. Each program is its own checkout.
+// location. Each program is its own checkout. Below: what DPS asks for, what
+// lessons cover, single lessons, and the questions adults ask.
 import { useState } from "react";
 import { Link } from "wouter";
 import {
-  PathHero, LocationSwitch, SectionTitle, JourneyRoad, Segmented, FaqList, EnrollBar,
+  PathHero, LocationSwitch, SectionTitle, JourneyRoad, Segmented, FaqList, EnrollBar, CheckList, TagCloud, BookRow, PoliciesLink,
   useChosenLocation, usePackagesAt, dollars, enrollHref, locationLabel,
 } from "@/components/journey";
-import { ADULT_STEPS, ADULT_FAQS, ADULT_LESSONS, ADULT_PERMIT_CLASS } from "@/content/journeys";
+import {
+  ADULT_STEPS, ADULT_FAQS, ADULT_LESSONS, ADULT_PERMIT_CLASS, ADULT_PERMIT_CLASS_INFO, ADULT_PERMIT_DOCS,
+  ADULT_LESSON_TOPICS, ADULT_SINGLE_LESSONS,
+} from "@/content/journeys";
 import { cn } from "@/lib/utils";
 
 type Age = "young" | "older";
@@ -21,6 +25,10 @@ export default function AdultPage() {
 
   const young = age === "young";
   const permitClass = byId.get(ADULT_PERMIT_CLASS);
+  const singles = ADULT_SINGLE_LESSONS.flatMap((l) => {
+    const pkg = byId.get(l.id);
+    return pkg ? [{ pkg, note: l.note }] : [];
+  });
 
   const hourOptions = Object.keys(ADULT_LESSONS)
     .map(Number)
@@ -67,6 +75,9 @@ export default function AdultPage() {
                 </div>
                 <span className="font-heading text-[22px] font-black text-[#111111]">{dollars(permitClass)}</span>
               </div>
+              <ul className="flex flex-col gap-1 border-t border-[#EEEDE6] pt-3 pl-5 list-disc marker:text-[#FFCC00]">
+                {ADULT_PERMIT_CLASS_INFO.map((t) => <li key={t} className="text-[13px] leading-snug text-[#3D3D39]">{t}</li>)}
+              </ul>
               <Link
                 href={enrollHref("adult", permitClass, location)}
                 className={cn("flex min-h-12 items-center justify-center rounded-xl text-base font-bold", young ? "bg-[#111111] text-[#FFCC00] hover:bg-black" : "border-2 border-[#111111] text-[#111111] hover:bg-[#F6F5F0]")}
@@ -75,8 +86,17 @@ export default function AdultPage() {
                 Pick a class date
               </Link>
             </div>
+            <Link href="/online-courses" className="text-[15px] font-semibold text-[#111111] underline underline-offset-4">Rather take it online?</Link>
           </section>
         )}
+
+        <section aria-label="Permit documents" className="flex flex-col gap-2.5">
+          <SectionTitle>Take to DPS for the permit</SectionTitle>
+          <CheckList items={young ? ADULT_PERMIT_DOCS : ADULT_PERMIT_DOCS.slice(1)} />
+          <a href="https://public.txdpsscheduler.com/" target="_blank" rel="noopener noreferrer" className="text-[15px] font-semibold text-[#111111] underline underline-offset-4">
+            Book a DPS appointment
+          </a>
+        </section>
 
         {hourOptions.length > 0 && (
           <section aria-label="Driving lessons" className="flex flex-col gap-3">
@@ -111,12 +131,29 @@ export default function AdultPage() {
           </section>
         )}
 
+        <section aria-label="What lessons cover" className="flex flex-col gap-2.5">
+          <SectionTitle>What lessons cover</SectionTitle>
+          <p className="text-sm leading-relaxed text-[#3D3D39]">One-on-one with a state-certified instructor, in an insured dual-control car. We set the plan from your skill level.</p>
+          <TagCloud items={ADULT_LESSON_TOPICS} />
+        </section>
+
+        {singles.length > 0 && (
+          <section aria-label="Single lessons" className="flex flex-col gap-2.5">
+            <SectionTitle>Just need one lesson?</SectionTitle>
+            {singles.map(({ pkg, note }) => <BookRow key={pkg.id} pkg={pkg} note={note} href={enrollHref("adult", pkg, location)} />)}
+            <p className="text-[13px] text-[#55554F]">Pick-up and drop-off are available for an extra fee. Call the office.</p>
+          </section>
+        )}
+
         <section aria-label="Top questions">
           <SectionTitle>Adults ask us</SectionTitle>
           <FaqList faqs={ADULT_FAQS} />
-          <Link href="/account/sign-in" className="mt-4 inline-block text-[15px] font-semibold text-[#111111] underline underline-offset-4">
-            Already enrolled? See where you are
-          </Link>
+          <div className="mt-4 flex flex-col items-start gap-3">
+            <PoliciesLink />
+            <Link href="/account/sign-in" className="inline-block text-[15px] font-semibold text-[#111111] underline underline-offset-4">
+              Already enrolled? See where you are
+            </Link>
+          </div>
         </section>
       </div>
 

@@ -10,6 +10,7 @@ import { formatPrice, packagePriceCents } from "@/lib/constants";
 import { useScrollReveal, useScrollRevealMany } from "@/hooks/use-scroll-reveal";
 import type { Location, LocationOffering, Package, Session } from "@shared/schema";
 import { LOCATION_PHOTOS } from "@/content/images";
+import { LOCATION_EMAILS, SERVICE_AREA } from "@/content/journeys";
 
 /** DFW-0: photos are keyed by location ID, so renaming a location keeps its photo. */
 function getLocationBrandImage(id: number): string | null {
@@ -550,10 +551,10 @@ export default function LocationsPage() {
                           <span className="text-xs">{loc.phone}</span>
                         </a>
                       )}
-                      {loc.email && (
-                        <a href={`mailto:${loc.email}`} className="flex items-center gap-2 hover:text-foreground transition-colors" data-testid={`link-email-${loc.id}`}>
+                      {(loc.email || LOCATION_EMAILS[loc.id]) && (
+                        <a href={`mailto:${loc.email || LOCATION_EMAILS[loc.id]}`} className="flex items-center gap-2 hover:text-foreground transition-colors" data-testid={`link-email-${loc.id}`}>
                           <Mail className="h-3.5 w-3.5 text-primary shrink-0" />
-                          <span className="text-xs truncate">{loc.email}</span>
+                          <span className="text-xs truncate">{loc.email || LOCATION_EMAILS[loc.id]}</span>
                         </a>
                       )}
                     </div>
@@ -643,6 +644,13 @@ export default function LocationsPage() {
             )}
           </>
         )}
+        <section aria-label="Areas we serve" className="mt-12 rounded-xl border bg-card p-5" data-testid="section-service-area">
+          <h2 className="text-lg font-semibold font-heading text-foreground mb-2">Areas we serve</h2>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            Students come to our Plano and Frisco East schools from {SERVICE_AREA.cities.join(", ")}.
+          </p>
+          <p className="mt-2 text-sm text-muted-foreground">ZIP codes {SERVICE_AREA.zips.join(", ")}.</p>
+        </section>
       </div>
     </div>
   );

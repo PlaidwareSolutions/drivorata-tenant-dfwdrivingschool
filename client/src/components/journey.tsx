@@ -245,3 +245,81 @@ export function EnrollBar({ href, label, note, summary, disabled }: { href: stri
     </div>
   );
 }
+
+/** A plain white card with a bold title, optional price and a short paragraph. */
+export function InfoCard({ title, price, children, testId }: { title: string; price?: string; children?: ReactNode; testId?: string }) {
+  return (
+    <div className="flex flex-col gap-1 rounded-[14px] border border-[#E2E1DA] bg-white px-4 py-3.5" data-testid={testId}>
+      <div className="flex items-start gap-3">
+        <span className="flex-1 text-base font-bold text-[#111111]">{title}</span>
+        {price && <span className="text-right font-heading text-lg font-black leading-tight text-[#111111]">{price}</span>}
+      </div>
+      {children && <div className="text-sm leading-snug text-[#3D3D39]">{children}</div>}
+    </div>
+  );
+}
+
+/** Label and value rows, for fees. */
+export function InfoRows({ rows, head }: { rows: Array<{ label: string; values: string[] }>; head?: string[] }) {
+  return (
+    <div className="overflow-hidden rounded-[14px] border border-[#E2E1DA] bg-white">
+      <table className="w-full text-sm">
+        {head && (
+          <thead>
+            <tr className="bg-[#111111] text-left text-[13px] text-white">
+              {head.map((h, i) => <th key={h} scope="col" className={cn("px-4 py-2.5 font-semibold", i > 0 && "text-right")}>{h}</th>)}
+            </tr>
+          </thead>
+        )}
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.label} className="border-t border-[#EEEDE6] first:border-t-0">
+              <th scope="row" className="px-4 py-3 text-left font-medium text-[#111111]">{r.label}</th>
+              {r.values.map((v, i) => <td key={i} className="whitespace-nowrap px-4 py-3 text-right font-bold text-[#111111]">{v}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** One bookable package with its price and a Book button. */
+export function BookRow({ pkg, href, note }: { pkg: Package; href: string; note?: string }) {
+  return (
+    <div className="flex flex-col gap-1 rounded-[14px] border border-[#E2E1DA] bg-white px-4 py-3">
+      <div className="flex min-h-11 items-center gap-3">
+        <span className="flex-1 text-[15px] font-semibold text-[#111111]">{pkg.name}</span>
+        <span className="font-heading text-lg font-black text-[#111111]">{dollars(pkg)}</span>
+        <Link
+          href={href}
+          className="flex min-h-11 items-center rounded-lg border-2 border-[#111111] px-3 text-sm font-bold text-[#111111] hover:bg-[#F6F5F0]"
+          data-testid={`button-book-${pkg.id}`}
+        >
+          Book
+        </Link>
+      </div>
+      {note && <span className="text-[13px] leading-snug text-[#55554F]">{note}</span>}
+    </div>
+  );
+}
+
+/** Short words in pills, for lesson topics. */
+export function TagCloud({ items }: { items: string[] }) {
+  return (
+    <ul className="flex flex-wrap gap-2">
+      {items.map((t) => (
+        <li key={t} className="rounded-full border border-[#E2E1DA] bg-white px-3 py-1.5 text-[13px] font-medium text-[#111111]">{t}</li>
+      ))}
+    </ul>
+  );
+}
+
+/** "Fees, cancellations and refunds" link that sits under a path's questions. */
+export function PoliciesLink({ section }: { section?: string }) {
+  return (
+    <Link href={`/policies${section ? `#${section}` : ""}`} className="inline-block text-[15px] font-semibold text-[#111111] underline underline-offset-4" data-testid="link-policies">
+      Fees, cancellations and refunds
+    </Link>
+  );
+}
