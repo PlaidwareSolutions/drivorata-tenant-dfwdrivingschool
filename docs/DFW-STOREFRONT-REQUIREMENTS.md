@@ -260,6 +260,19 @@ someone else after the list loaded gives a friendly retry, not an error page.
 
 **Depends on:** DFW-3.
 
+**Built (2026-11-30):** `/account/lessons` (`client/src/pages/account/lessons.tsx`),
+reached from each program on `/account`. One tab per program on the account;
+hours left, upcoming lessons with Move and Cancel, open times grouped by day in
+the school's time zone, and earlier lessons. The proxy forwards
+`GET /api/account/slots`, `POST /api/account/slots/:id/book`,
+`GET /api/account/lessons` and `POST /api/account/lessons/:id/cancel`
+(ids digits only). Moving asks the backend for the times the move could pick
+(`rescheduleBookingId`). The backend has no fee quote yet, so the confirm
+dialog warns that a late change can add a fee and the result names the fee
+charged. A 409 shows the backend's message and refreshes the list. Blocked
+reasons are shown as the backend words them; `FEES_OWED` says to call the
+school until DFW-7.
+
 ### DFW-5: "My journey"
 
 **Backend:** STU-2 computes the steps per student and returns them with the
@@ -366,7 +379,7 @@ The 25 proxy routes copied from All Ages grow by roughly these (final paths foll
 | `POST /api/promo-codes/validate` (if the backend adds validation) | DFW-1 |
 | `POST /api/account/magic-link`, `POST /api/account/session` | DFW-3 |
 | `GET /api/account/me` (student, linked students for parents) | DFW-3 |
-| `GET /api/account/lessons`, `GET /api/account/slots`, `POST /api/account/bookings`, `POST /api/account/bookings/:id/reschedule`, `POST /api/account/bookings/:id/cancel` | DFW-4 |
+| `GET /api/account/lessons`, `GET /api/account/slots`, `POST /api/account/slots/:id/book` (with `rescheduleBookingId` to move), `POST /api/account/lessons/:id/cancel` | DFW-4 |
 | `GET /api/account/journey` | DFW-5 |
 | `GET /api/account/road-test-eligibility` | DFW-6 |
 | `GET /api/account/charges`, `POST /api/account/charges/:id/pay` | DFW-7 |
