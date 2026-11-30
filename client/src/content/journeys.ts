@@ -87,10 +87,13 @@ export const TEEN_FAQS: Faq[] = [
 
 export const ADULT_PERMIT_CLASS = 109;
 
-/** Lesson hours → package, with and without the road test. 4 hours is only sold with the test. */
+/**
+ * Lesson hours → package, with and without the road test. 4 hours without the
+ * test (125) is sold at Frisco East only, so at Plano 4 hours comes with the test.
+ */
 export const ADULT_LESSONS: Record<number, { plain?: number; withTest?: number }> = {
   2: { plain: 113, withTest: 116 },
-  4: { withTest: 117 },
+  4: { plain: 125, withTest: 117 },
   6: { plain: 118, withTest: 119 },
   10: { plain: 120, withTest: 121 },
 };
