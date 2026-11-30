@@ -48,7 +48,7 @@
   --font-sans: Inter, sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: Menlo, monospace;
-  --font-heading: Montserrat, sans-serif;
+  --font-heading: Archivo, Inter, sans-serif;
   --radius: .5rem;
   --shadow-2xs: 0px 1px 2px 0px hsl(0 0% 10% / 0.04);
   --shadow-xs: 0px 1px 3px 0px hsl(0 0% 10% / 0.06);
@@ -519,3 +519,6 @@
   .p-6   { padding: 0.45rem 0.75rem !important; }
   .p-4   { padding: 0.4rem 0.65rem !important; }
 }
+
+/* Journey pages pin the Enroll button to the bottom; keep the footer clear of it. */
+body.has-enroll-bar { padding-bottom: 104px; }
