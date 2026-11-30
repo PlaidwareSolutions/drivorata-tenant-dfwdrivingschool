@@ -350,7 +350,10 @@ return address must be this site's `/account/payments`. The backend adds
 `ref=<reference>` to it, and the page says "paid" only once
 `/api/checkout/:reference/status` does. The account balance card links here
 when fees are owed, and so does the `FEES_OWED` block on `/account/lessons`.
-Program (tuition) balances are still paid at the school.
+Program (tuition) balances are paid on the same page too (backend
+`POST /student/balance/checkout`, proxied as `/api/account/balance/checkout`),
+one "Pay $X by card" per child with `tuitionCents` owed; `/account`'s balance
+card links there with "Pay online".
 
 ---
 

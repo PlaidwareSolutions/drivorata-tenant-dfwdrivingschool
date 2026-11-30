@@ -19,7 +19,6 @@ export default function AccountHomePage() {
   const [, navigate] = useLocation();
   const { data, isLoading, error } = useFamily();
   const charges = useCharges(!!data);
-  const feesCents = charges.data?.owedCents ?? 0;
   const tz = useSchoolTimeZone();
   const [active, setActive] = useState<string | null>(null);
 
@@ -74,18 +73,13 @@ export default function AccountHomePage() {
             <Card className="p-5" data-testid="card-balance">
               <p className="text-sm text-muted-foreground">{data.isGuardian ? "Family balance" : "Balance"}</p>
               <p className="text-3xl font-bold tabular-nums mt-1" data-testid="text-balance">{money(data.balanceCents)}</p>
-              {feesCents > 0 ? (
-                <>
-                  <p className="text-xs text-muted-foreground mt-2">
-                    {money(feesCents)} in fees{data.balanceCents > feesCents ? `; call the school to pay the other ${money(data.balanceCents - feesCents)}` : ""}.
-                  </p>
-                  <Link href="/account/payments"><Button size="sm" className="mt-3" data-testid="button-pay-fees">Pay fees</Button></Link>
-                </>
+              {data.balanceCents > 0 ? (
+                <Link href="/account/payments"><Button size="sm" className="mt-3" data-testid="button-pay-balance">Pay online</Button></Link>
               ) : (
-                <p className="text-xs text-muted-foreground mt-2">{data.balanceCents > 0 ? "Call the school to pay." : "Nothing to pay."}</p>
+                <p className="text-xs text-muted-foreground mt-2">Nothing to pay.</p>
               )}
-              {feesCents === 0 && (charges.data?.charges.length ?? 0) > 0 && (
-                <Link href="/account/payments" className="block text-xs text-primary hover:underline mt-2">Fees and payments</Link>
+              {(charges.data?.charges.length ?? 0) > 0 && data.balanceCents === 0 && (
+                <Link href="/account/payments" className="block text-xs text-primary hover:underline mt-2">Payments</Link>
               )}
             </Card>
             <Card className="p-5" data-testid="card-needs-you">
