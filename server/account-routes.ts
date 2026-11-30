@@ -132,4 +132,17 @@ export function registerAccountRoutes(app: Express, up: Upstream) {
   signedIn("POST", "/api/account/slots/:id/book", (req) => `/student/slots/${id(req.params.id)}/book`);
   signedIn("GET", "/api/account/lessons", () => "/student/lessons");
   signedIn("POST", "/api/account/lessons/:id/cancel", (req) => `/student/lessons/${id(req.params.id)}/cancel`);
+  // DFW-7: fees, and a card checkout that comes back to /account/payments.
+  signedIn("GET", "/api/account/charges", () => "/student/charges");
+  app.post("/api/account/charges/checkout", (req, res, next) => {
+    // Only our own payments page may be the return address.
+    const ok = (u: unknown) => {
+      if (u === undefined) return true;
+      try { const url = new URL(String(u)); return url.host === req.headers.host && url.pathname === "/account/payments"; } catch { return false; }
+    };
+    if (!ok(req.body?.successUrl) || !ok(req.body?.cancelUrl)) return res.status(400).json({ error: "Invalid return address." });
+    req.body = { enrollmentId: req.body?.enrollmentId, successUrl: req.body?.successUrl, cancelUrl: req.body?.cancelUrl };
+    next();
+  });
+  signedIn("POST", "/api/account/charges/checkout", () => "/student/charges/checkout");
 }

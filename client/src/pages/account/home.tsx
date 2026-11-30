@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
-import { LESSON_TYPES, SignedOutError, formatWhen, money, postAccount, resetAccountCache, useFamily, useSchoolTimeZone, type FamilyChild } from "@/hooks/use-account";
+import { LESSON_TYPES, SignedOutError, formatWhen, money, postAccount, resetAccountCache, useCharges, useFamily, useSchoolTimeZone, type FamilyChild } from "@/hooks/use-account";
 
 function when(iso: string, tz: string, withTime = true): string {
   return formatWhen(iso, tz, { time: withTime });
@@ -18,6 +18,8 @@ function when(iso: string, tz: string, withTime = true): string {
 export default function AccountHomePage() {
   const [, navigate] = useLocation();
   const { data, isLoading, error } = useFamily();
+  const charges = useCharges(!!data);
+  const feesCents = charges.data?.owedCents ?? 0;
   const tz = useSchoolTimeZone();
   const [active, setActive] = useState<string | null>(null);
 
@@ -72,9 +74,19 @@ export default function AccountHomePage() {
             <Card className="p-5" data-testid="card-balance">
               <p className="text-sm text-muted-foreground">{data.isGuardian ? "Family balance" : "Balance"}</p>
               <p className="text-3xl font-bold tabular-nums mt-1" data-testid="text-balance">{money(data.balanceCents)}</p>
-              <p className="text-xs text-muted-foreground mt-2">
-                {data.balanceCents > 0 ? "Call the school to pay. Online payment is coming soon." : "Nothing to pay."}
-              </p>
+              {feesCents > 0 ? (
+                <>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    {money(feesCents)} in fees{data.balanceCents > feesCents ? `; call the school to pay the other ${money(data.balanceCents - feesCents)}` : ""}.
+                  </p>
+                  <Link href="/account/payments"><Button size="sm" className="mt-3" data-testid="button-pay-fees">Pay fees</Button></Link>
+                </>
+              ) : (
+                <p className="text-xs text-muted-foreground mt-2">{data.balanceCents > 0 ? "Call the school to pay." : "Nothing to pay."}</p>
+              )}
+              {feesCents === 0 && (charges.data?.charges.length ?? 0) > 0 && (
+                <Link href="/account/payments" className="block text-xs text-primary hover:underline mt-2">Fees and payments</Link>
+              )}
             </Card>
             <Card className="p-5" data-testid="card-needs-you">
               <p className="text-sm font-semibold text-foreground mb-3">What needs you</p>
