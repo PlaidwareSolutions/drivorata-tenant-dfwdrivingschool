@@ -4,36 +4,21 @@
 // lesson, the instructor's last note and hours left.
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { useQuery } from "@tanstack/react-query";
 import { AlertCircle, CalendarClock, Car, CheckCircle2, Clock, LogOut, MessageSquareQuote, School } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
-import { SignedOutError, money, postAccount, resetAccountCache, useFamily, type FamilyChild } from "@/hooks/use-account";
-import type { Location } from "@shared/schema";
-
-const LESSON_TYPES: Record<string, string> = {
-  BTW_PRACTICE: "Driving lesson", BTW_OBSERVATION: "Observation", BTW_PAIR: "Driving lesson (2 hours, shared)",
-  ROAD_TEST: "Road test", CLASSROOM: "Class", DRIVE: "Driving lesson",
-};
-
-function useTimeZone(): string {
-  const { data } = useQuery<Array<Location & { timezone?: string | null }>>({ queryKey: ["/api/locations"] });
-  return data?.find((l) => l.timezone)?.timezone || "America/Chicago";
-}
+import { LESSON_TYPES, SignedOutError, formatWhen, money, postAccount, resetAccountCache, useFamily, useSchoolTimeZone, type FamilyChild } from "@/hooks/use-account";
 
 function when(iso: string, tz: string, withTime = true): string {
-  return new Intl.DateTimeFormat("en-US", {
-    timeZone: tz, weekday: "short", month: "short", day: "numeric",
-    ...(withTime ? { hour: "numeric", minute: "2-digit" } : {}),
-  }).format(new Date(iso));
+  return formatWhen(iso, tz, { time: withTime });
 }
 
 export default function AccountHomePage() {
   const [, navigate] = useLocation();
   const { data, isLoading, error } = useFamily();
-  const tz = useTimeZone();
+  const tz = useSchoolTimeZone();
   const [active, setActive] = useState<string | null>(null);
 
   useEffect(() => {
@@ -142,7 +127,12 @@ function ChildCard({ child, tz, showName }: { child: FamilyChild; tz: string; sh
         )}
         {child.enrollments.map((e) => (
           <div key={e.id} className="space-y-3" data-testid={`enrollment-${e.id}`}>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground"><School className="h-4 w-4" />{e.packageName ?? "Program"}</div>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground"><School className="h-4 w-4" />{e.packageName ?? "Program"}</div>
+              <Link href={`/account/lessons?enrollment=${e.id}`}>
+                <Button size="sm" variant="outline" data-testid={`button-lessons-${e.id}`}><CalendarClock className="h-4 w-4 mr-2" />Lessons</Button>
+              </Link>
+            </div>
             {e.step && (
               <div className="rounded-md border p-4 space-y-2" data-testid={`step-${e.id}`}>
                 <div className="flex items-baseline justify-between gap-2">

@@ -123,5 +123,13 @@ export function registerAccountRoutes(app: Express, up: Upstream) {
     if (method === "GET") app.get(path, handler); else app.post(path, handler);
   };
 
+  // Ids go into the upstream path, so only digits get through.
+  const id = (v: unknown) => (/^\d{1,12}$/.test(String(v)) ? String(v) : "0");
+
   signedIn("GET", "/api/account/family", () => "/student/family");
+  // DFW-4: open times, book or move, list and cancel lessons.
+  signedIn("GET", "/api/account/slots", () => "/student/slots");
+  signedIn("POST", "/api/account/slots/:id/book", (req) => `/student/slots/${id(req.params.id)}/book`);
+  signedIn("GET", "/api/account/lessons", () => "/student/lessons");
+  signedIn("POST", "/api/account/lessons/:id/cancel", (req) => `/student/lessons/${id(req.params.id)}/cancel`);
 }

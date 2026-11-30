@@ -2,6 +2,7 @@
 // set by our proxy, so the browser only asks "am I signed in?" and reads data.
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
+import type { Location } from "@shared/schema";
 
 export interface FamilyChild {
   key: string;
@@ -29,11 +30,16 @@ export interface Family {
 
 export class SignedOutError extends Error {}
 
+/** A failed account call, with the backend's code when it gave one. */
+export class AccountError extends Error {
+  constructor(message: string, public status: number, public code?: string) { super(message); }
+}
+
 async function getJson<T>(url: string): Promise<T> {
   const res = await fetch(url, { credentials: "include", cache: "no-store" });
   if (res.status === 401) throw new SignedOutError("Please sign in again.");
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data?.error || data?.message || "Something went wrong.");
+  if (!res.ok) throw new AccountError(data?.error || data?.message || "Something went wrong.", res.status, data?.code);
   return data as T;
 }
 
@@ -63,14 +69,90 @@ export async function postAccount<T>(url: string, body: unknown): Promise<T> {
   });
   const data = await res.json().catch(() => ({}));
   if (res.status === 401 && url !== "/api/account/session") throw new SignedOutError("Please sign in again.");
-  if (!res.ok) throw new Error(data?.error || data?.message || "Something went wrong.");
+  if (!res.ok) throw new AccountError(data?.error || data?.message || "Something went wrong.", res.status, data?.code);
   return data as T;
 }
 
 /** After sign-in or sign-out, forget anything cached for the old account. */
 export function resetAccountCache() {
-  queryClient.removeQueries({ queryKey: ["/api/account/family"] });
+  for (const key of ["/api/account/family", "/api/account/slots", "/api/account/lessons"]) queryClient.removeQueries({ queryKey: [key] });
   queryClient.invalidateQueries({ queryKey: ["/api/account/status"] });
 }
+
+export interface OpenSlot {
+  id: number;
+  kind: "SLOT" | "PAIR_SEAT";
+  componentType: string;
+  startAt: string;
+  endAt: string;
+  hours: number;
+  instructorName: string;
+  locationId: number;
+}
+
+export interface SlotList {
+  enrollmentId: number;
+  blocked: { code: string; message: string } | null;
+  limits: { bookAheadDays: number; minNoticeHours: number; maxFutureBookings: number; futureBookings: number };
+  remainingHours: Record<string, number>;
+  slots: OpenSlot[];
+}
+
+export interface Lesson {
+  bookingId: number;
+  enrollmentId: number;
+  status: string;
+  type: string;
+  startAt: string;
+  endAt: string;
+  localTime: string;
+  instructorName?: string | null;
+}
+
+export function useSlots(enrollmentId: number | null, rescheduleBookingId: number | null) {
+  const qs = `enrollmentId=${enrollmentId}${rescheduleBookingId ? `&rescheduleBookingId=${rescheduleBookingId}` : ""}`;
+  return useQuery<SlotList>({
+    queryKey: ["/api/account/slots", enrollmentId, rescheduleBookingId],
+    queryFn: () => getJson(`/api/account/slots?${qs}`),
+    enabled: !!enrollmentId,
+    staleTime: 15_000,
+  });
+}
+
+export function useLessons(enabled = true) {
+  return useQuery<{ lessons: Lesson[] }>({
+    queryKey: ["/api/account/lessons"],
+    queryFn: () => getJson("/api/account/lessons"),
+    enabled,
+    staleTime: 15_000,
+  });
+}
+
+/** After a booking change, refetch everything that shows lessons or hours. */
+export function refreshLessons() {
+  for (const key of ["/api/account/slots", "/api/account/lessons", "/api/account/family"]) {
+    queryClient.invalidateQueries({ queryKey: [key] });
+  }
+}
+
+/** The school's time zone, from its first location that names one. */
+export function useSchoolTimeZone(): string {
+  const { data } = useQuery<Array<Location & { timezone?: string | null }>>({ queryKey: ["/api/locations"] });
+  return data?.find((l) => l.timezone)?.timezone || "America/Chicago";
+}
+
+export function formatWhen(iso: string, tz: string, opts: { date?: boolean; time?: boolean } = {}): string {
+  const { date = true, time = true } = opts;
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: tz,
+    ...(date ? { weekday: "short", month: "short", day: "numeric" } : {}),
+    ...(time ? { hour: "numeric", minute: "2-digit" } : {}),
+  }).format(new Date(iso));
+}
+
+export const LESSON_TYPES: Record<string, string> = {
+  BTW_PRACTICE: "Driving lesson", BTW_OBSERVATION: "Observation", BTW_PAIR: "Driving lesson (2 hours, shared)",
+  ROAD_TEST: "Road test", CLASSROOM: "Class", DRIVE: "Driving lesson",
+};
 
 export const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;
