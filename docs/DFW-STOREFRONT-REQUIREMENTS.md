@@ -299,6 +299,14 @@ with only a road test package sees a 2-step tracker.
 
 **Depends on:** DFW-3.
 
+**Built (2026-11-30), account part:** each program on `/account` shows "Step N
+of M", the next action with a button where this site can do it (driving or
+road test → `/account/lessons`, classes → `/schedule`; otherwise "the school
+can help with this step"), and "See all steps" with done, now and next
+(`client/src/components/account-journey.tsx`, from `steps` on the family
+view). Not yet: the same steps on the public `/teen` and `/adult` pages, and
+a permit upload from the storefront.
+
 ### DFW-6: Road test eligibility
 
 **Backend:** STU-3 returns `{eligible, eligibleFrom, completed[], outstanding[], amountOwedCents}`.
@@ -312,6 +320,11 @@ eligible.
 <date>, owes $50.
 
 **Depends on:** DFW-3, DFW-5.
+
+**Built (2026-11-30):** programs with a road test show a road test card on
+`/account` ("Eligible", "Eligible from <date>" or "Not eligible yet"), the
+outstanding items, a link to pay what's owed, and "Book road test" only when
+eligible (from `roadTest` on the family view).
 
 ### DFW-7: Pay owed fees
 

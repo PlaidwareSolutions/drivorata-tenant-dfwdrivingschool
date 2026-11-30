@@ -17,7 +17,28 @@ export interface FamilyChild {
     hoursLeft: { classroom: number; drive: number };
     nextLesson: { startAt: string; type: string; instructorName: string | null } | null;
     lastNote: { text: string; at: string } | null;
+    /** DFW-5: every step, in order. Missing from older backends. */
+    steps?: JourneyStep[];
+    /** DFW-6: set only for programs with a road test. */
+    roadTest?: RoadTestEligibility | null;
   }>;
+}
+
+export interface JourneyStep {
+  key: string;
+  label: string;
+  status: "done" | "now" | "next";
+  detail: string | null;
+  action: string | null;
+}
+
+export interface RoadTestEligibility {
+  eligible: boolean;
+  /** YYYY-MM-DD; null when a date the rules need (permit, birthday) is missing. */
+  eligibleFrom: string | null;
+  completed: Array<{ code: string; label: string; detail: string }>;
+  outstanding: Array<{ code: string; label: string; detail: string }>;
+  amountOwedCents: number;
 }
 
 export interface Family {

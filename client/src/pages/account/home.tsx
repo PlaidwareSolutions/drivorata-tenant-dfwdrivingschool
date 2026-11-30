@@ -7,7 +7,7 @@ import { Link, useLocation } from "wouter";
 import { AlertCircle, CalendarClock, Car, CheckCircle2, Clock, LogOut, MessageSquareQuote, School } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
+import { JourneyTracker, RoadTestCard } from "@/components/account-journey";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LESSON_TYPES, SignedOutError, formatWhen, money, postAccount, resetAccountCache, useCharges, useFamily, useSchoolTimeZone, type FamilyChild } from "@/hooks/use-account";
 
@@ -145,17 +145,8 @@ function ChildCard({ child, tz, showName }: { child: FamilyChild; tz: string; sh
                 <Button size="sm" variant="outline" data-testid={`button-lessons-${e.id}`}><CalendarClock className="h-4 w-4 mr-2" />Lessons</Button>
               </Link>
             </div>
-            {e.step && (
-              <div className="rounded-md border p-4 space-y-2" data-testid={`step-${e.id}`}>
-                <div className="flex items-baseline justify-between gap-2">
-                  <p className="font-semibold">
-                    {e.step.complete ? "All steps done" : `Step ${e.step.current} of ${e.step.total}: ${e.step.label}`}
-                  </p>
-                </div>
-                <Progress value={e.step.total ? (Math.min(e.step.current, e.step.total) / e.step.total) * 100 : 0} className="h-2" />
-                {e.step.action && !e.step.complete && <p className="text-sm text-foreground">Next: {e.step.action}</p>}
-              </div>
-            )}
+            <JourneyTracker e={e} />
+            {e.roadTest && <RoadTestCard e={e} rt={e.roadTest} />}
             <div className="grid gap-3 sm:grid-cols-3 text-sm">
               <div className="flex items-start gap-2">
                 <CalendarClock className="h-4 w-4 mt-0.5 text-muted-foreground" />
