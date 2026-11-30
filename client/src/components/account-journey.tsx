@@ -47,6 +47,8 @@ export function JourneyTracker({ e }: { e: Enrollment }) {
           <p className="text-sm text-foreground">Next: {e.step.action}{now?.detail ? <span className="text-muted-foreground"> ({now.detail})</span> : null}</p>
           {link ? (
             <Link href={link.href}><Button size="sm" data-testid={`button-step-${e.id}`}>{link.label}</Button></Link>
+          ) : now?.key === "PERMIT" ? (
+            <span className="text-xs text-muted-foreground">Send it below</span>
           ) : (
             <span className="text-xs text-muted-foreground inline-flex items-center gap-1"><Phone className="h-3 w-3" />The school can help with this step</span>
           )}

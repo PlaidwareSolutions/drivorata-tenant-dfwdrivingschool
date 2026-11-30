@@ -3,7 +3,7 @@
 // X-Student-Token next to the school's API key. Nothing is stored here, and
 // neither the token nor any account payload is logged.
 
-import type { Express, Request, Response } from "express";
+import express, { type Express, type Request, type Response } from "express";
 import rateLimit from "express-rate-limit";
 
 const COOKIE = "dfw_student";
@@ -142,6 +142,34 @@ export function registerAccountRoutes(app: Express, up: Upstream) {
   signedIn("GET", "/api/account/add-ons", () => "/student/add-ons");
   app.post("/api/account/add-ons/checkout", returnTo("/account/shop", ["packageId"]));
   signedIn("POST", "/api/account/add-ons/checkout", () => "/student/add-ons/checkout");
+
+  // PERMIT-1: a photo of the learner permit (the body) and its issue date.
+  // Only an image body and the two known query fields go upstream.
+  const photo = express.raw({ type: ["image/jpeg", "image/png", "image/webp"], limit: "6mb" });
+  app.post("/api/account/permit", (req, res, next) => photo(req, res, (err?: any) => {
+    if (err?.type === "entity.too.large") return res.status(413).json({ message: "The photo is too large. Try a smaller one.", code: "PHOTO_TOO_LARGE" });
+    if (err) return res.status(400).json({ message: "Couldn't read the photo." });
+    next();
+  }), async (req, res) => {
+    const token = readToken(req);
+    if (!token) return res.status(401).json({ code: "STUDENT_SIGN_IN_REQUIRED" });
+    const issuedAt = String(req.query.issuedAt ?? "");
+    if (!Buffer.isBuffer(req.body) || req.body.length === 0) return res.status(400).json({ message: "Add a photo of the permit.", code: "PHOTO_REQUIRED" });
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(issuedAt)) return res.status(400).json({ message: "Enter the issue date printed on the permit.", code: "INVALID_DATE" });
+    try {
+      const qs = new URLSearchParams({ enrollmentId: id(req.query.enrollmentId), issuedAt });
+      const r = await fetch(`${up.base()}/student/permit?${qs}`, {
+        method: "POST",
+        headers: { ...up.headers(), "X-Student-Token": token, "Content-Type": String(req.headers["content-type"]).split(";")[0] },
+        body: req.body,
+      });
+      if (r.status === 401) res.setHeader("Set-Cookie", cookie("", 0));
+      await forward(res, r);
+    } catch (err) {
+      console.error("[account] POST /api/account/permit failed:", (err as Error).message);
+      res.status(502).json({ error: "Something went wrong. Please try again." });
+    }
+  });
 }
 
 /**
