@@ -2,7 +2,8 @@ export type { PackageLanguage, PackageAudience, PackageTier } from "@shared/sche
 import type { PackageLanguage, PackageAudience, PackageTier } from "@shared/schema";
 import { STATE } from "@/content/state-tx";
 export { SCHOOL_NAME as FALLBACK_SCHOOL_NAME } from "@shared/site";
-export { FALLBACK_LOCATION_PHONES, ABOUT_MISSION, ABOUT_STORY, TAGLINE, HERO_SUBTITLE } from "@/content/school";
+export { FALLBACK_LOCATION_PHONES, ABOUT_MISSION, ABOUT_VISION, ABOUT_STORY, TAGLINE, HERO_SUBTITLE } from "@/content/school";
+import { SCHOOL_REVIEWS } from "@/content/reviews";
 export { TEEN_ROAD_TEST_REQUIREMENTS, ADULT_ROAD_TEST_REQUIREMENTS, FEATURES } from "@/content/state-tx";
 
 
@@ -78,12 +79,14 @@ export interface ApiTestimonial {
   location?: string | null;
 }
 
+/** Testimonials from the API; the reviews from the school's old site until the office adds its own. */
 export function normalizeTestimonials(data: unknown): ApiTestimonial[] {
-  if (Array.isArray(data)) return data as ApiTestimonial[];
-  if (data && Array.isArray((data as { testimonials?: ApiTestimonial[] }).testimonials)) {
-    return (data as { testimonials: ApiTestimonial[] }).testimonials;
+  let list: ApiTestimonial[] = [];
+  if (Array.isArray(data)) list = data as ApiTestimonial[];
+  else if (data && Array.isArray((data as { testimonials?: ApiTestimonial[] }).testimonials)) {
+    list = (data as { testimonials: ApiTestimonial[] }).testimonials;
   }
-  return [];
+  return list.length > 0 ? list : SCHOOL_REVIEWS;
 }
 
 export function getInstructionMethodLabel(method: string): string {

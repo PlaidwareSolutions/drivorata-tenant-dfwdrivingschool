@@ -10,6 +10,7 @@ import { useScrollReveal, useScrollRevealMany } from "@/hooks/use-scroll-reveal"
 import { useLocationPreference } from "@/hooks/use-location-preference";
 import { useSchool } from "@/hooks/use-school";
 import { CoverImage } from "@/components/cover-image";
+import { OnlineOptions } from "@/components/online-options";
 import {
   Monitor, Mail, Clock, Users, Check, ArrowRight, Shield, BookOpen, CreditCard, MapPin, Globe,
 } from "lucide-react";
@@ -84,6 +85,9 @@ export default function OnlineCoursesPage() {
   useScrollRevealMany(cardsRef, ".reveal", undefined, [onlineCourses]);
 
   const filteredCourses = filterByLanguage(onlineCourses ?? [], langFilter);
+
+  // Nothing in the online catalog yet: show the courses the office sells by phone.
+  if (!isLoading && (onlineCourses ?? []).length === 0) return <OnlineOptions />;
 
   return (
     <div data-testid="page-online-courses">

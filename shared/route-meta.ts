@@ -67,6 +67,11 @@ export const ROUTES: Record<string, RouteMeta> = {
     description: "What students and parents say about learning to drive with DFW Driving School.",
     index: true,
   },
+  "/policies": {
+    title: "Fees, Cancellations and Refunds | DFW Driving School",
+    description: "DFW Driving School policies: lesson and road test cancellations, refunds, the teen 180-day contract and extensions, missed classes, payments and fees.",
+    index: true,
+  },
   "/about": {
     title: "About Us | DFW Driving School",
     description: "TDLR-certified driver education in Texas, with patient, experienced instructors.",
