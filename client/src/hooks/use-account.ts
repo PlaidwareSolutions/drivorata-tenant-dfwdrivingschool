@@ -23,7 +23,52 @@ export interface FamilyChild {
     steps?: JourneyStep[];
     /** DFW-6: set only for programs with a road test. */
     roadTest?: RoadTestEligibility | null;
+    /** PERMIT-1: the newest permit photo sent for this child. Missing from older backends. */
+    permit?: PermitStatus | null;
   }>;
+}
+
+export interface PermitStatus {
+  status: "PENDING" | "CONFIRMED" | "REJECTED";
+  issuedAt: string;
+  sentAt: string;
+  note: string | null;
+}
+
+/** Shrink a phone photo to a JPEG of at most `max` px on its long side. */
+export async function shrinkPhoto(file: File, max = 1600): Promise<Blob> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(i);
+      i.onerror = () => reject(new AccountError("We couldn't open that photo. Try a JPEG or PNG.", 400));
+      i.src = url;
+    });
+    const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+    if (!blob) throw new AccountError("We couldn't read that photo. Try another one.", 400);
+    return blob;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/** PERMIT-1: send the permit photo and issue date. */
+export async function sendPermit(enrollmentId: number, issuedAt: string, photo: Blob): Promise<PermitStatus> {
+  const qs = new URLSearchParams({ enrollmentId: String(enrollmentId), issuedAt });
+  const res = await fetch(`/api/account/permit?${qs}`, {
+    method: "POST", headers: { "Content-Type": "image/jpeg" }, body: photo, credentials: "include",
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401) throw new SignedOutError("Please sign in again.");
+  if (!res.ok) throw new AccountError(data?.error || data?.message || "Something went wrong.", res.status, data?.code);
+  queryClient.invalidateQueries({ queryKey: ["/api/account/family"] });
+  return data.permit as PermitStatus;
 }
 
 export interface JourneyStep {

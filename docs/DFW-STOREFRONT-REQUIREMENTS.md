@@ -304,8 +304,15 @@ of M", the next action with a button where this site can do it (driving or
 road test → `/account/lessons`, classes → `/schedule`; otherwise "the school
 can help with this step"), and "See all steps" with done, now and next
 (`client/src/components/account-journey.tsx`, from `steps` on the family
-view). Not yet: the same steps on the public `/teen` and `/adult` pages, and
-a permit upload from the storefront.
+view). The public `/teen` and `/adult` pages list the same steps (DFW #11).
+
+**Built (2026-11-30), permit upload:** while a child's permit step is open,
+`/account` shows "Send <name>'s learner permit": a photo (shrunk to 1600 px
+JPEG in the browser) and the issue date, sent through `POST /api/account/permit`
+to the backend (PERMIT-1). It then shows "The office is checking it"; the date
+counts toward the road test only after the office confirms the photo. If the
+office can't use it, the family sees the office's note and can send a new one
+(`client/src/components/permit-card.tsx`).
 
 ### DFW-6: Road test eligibility
 

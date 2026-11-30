@@ -8,6 +8,7 @@ import { AlertCircle, CalendarClock, Car, CheckCircle2, Clock, LogOut, MessageSq
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { JourneyTracker, RoadTestCard } from "@/components/account-journey";
+import { PermitCard } from "@/components/permit-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LESSON_TYPES, SignedOutError, formatWhen, money, postAccount, resetAccountCache, useCharges, useFamily, useSchoolTimeZone, type FamilyChild } from "@/hooks/use-account";
 
@@ -112,7 +113,8 @@ export default function AccountHomePage() {
           )}
 
           <div className="space-y-4">
-            {shown.map((c) => <ChildCard key={c.key} child={c} tz={tz} showName={children.length > 1 || data.isGuardian} />)}
+            {shown.map((c) => <ChildCard key={c.key} child={c} tz={tz} showName={children.length > 1 || data.isGuardian}
+              onSignedOut={() => navigate("/account/sign-in", { replace: true })} />)}
           </div>
         </>
       )}
@@ -120,7 +122,9 @@ export default function AccountHomePage() {
   );
 }
 
-function ChildCard({ child, tz, showName }: { child: FamilyChild; tz: string; showName: boolean }) {
+function ChildCard({ child, tz, showName, onSignedOut }: { child: FamilyChild; tz: string; showName: boolean; onSignedOut: () => void }) {
+  // PERMIT-1: one permit per child, sent from the first program that still needs it.
+  const needsPermit = child.enrollments.find((e) => e.steps?.some((s) => s.key === "PERMIT" && s.status !== "done"));
   return (
     <Card className="overflow-hidden" data-testid={`card-child-${child.firstName.toLowerCase()}`}>
       <div className="h-1 bg-gradient-to-r from-primary via-accent to-primary" />
@@ -187,6 +191,9 @@ function ChildCard({ child, tz, showName }: { child: FamilyChild; tz: string; sh
             )}
           </div>
         ))}
+        {needsPermit && (
+          <PermitCard enrollmentId={needsPermit.id} firstName={child.firstName} permit={needsPermit.permit} onSignedOut={onSignedOut} />
+        )}
       </div>
     </Card>
   );
