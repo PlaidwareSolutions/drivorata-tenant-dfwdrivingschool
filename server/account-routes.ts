@@ -136,6 +136,8 @@ export function registerAccountRoutes(app: Express, up: Upstream) {
   signedIn("GET", "/api/account/charges", () => "/student/charges");
   app.post("/api/account/charges/checkout", returnTo("/account/payments", []));
   signedIn("POST", "/api/account/charges/checkout", () => "/student/charges/checkout");
+  app.post("/api/account/balance/checkout", returnTo("/account/payments", []));
+  signedIn("POST", "/api/account/balance/checkout", () => "/student/balance/checkout");
   // DFW-8: buy more hours (add-ons) for an enrollment the family already has.
   signedIn("GET", "/api/account/add-ons", () => "/student/add-ons");
   app.post("/api/account/add-ons/checkout", returnTo("/account/shop", ["packageId"]));

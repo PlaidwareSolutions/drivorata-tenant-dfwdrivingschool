@@ -10,6 +10,8 @@ export interface FamilyChild {
   lastName: string;
   isYou: boolean;
   owedCents: number;
+  /** Program prices not yet paid (owedCents less fees). Missing from older backends. */
+  tuitionCents?: number;
   enrollments: Array<{
     id: number;
     packageName: string | null;
