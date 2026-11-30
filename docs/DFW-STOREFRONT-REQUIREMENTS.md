@@ -373,6 +373,16 @@ after payment `/account/lessons` shows 2 hours.
 
 **Depends on:** DFW-3.
 
+**Built (2026-11-30):** `/account/shop` (`client/src/pages/account/shop.tsx`)
+lists the backend's add-ons per program and earlier purchases; "Buy" runs the
+card checkout and comes back to `/account/shop?ref=…`, shown as paid only
+once `/api/checkout/:reference/status` says so (shared
+`components/payment-result.tsx`). Reached from "Add hours" on each program,
+from the tracker's driving step when no driving hours are left, and from
+`/account/lessons` when every hour type is used up. The proxy forwards
+`GET /api/account/add-ons` and `POST /api/account/add-ons/checkout`
+(return address must be this site's `/account/shop`).
+
 ---
 
 ## Phase 5

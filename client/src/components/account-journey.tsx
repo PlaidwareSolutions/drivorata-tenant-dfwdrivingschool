@@ -31,7 +31,11 @@ export function JourneyTracker({ e }: { e: Enrollment }) {
   if (!e.step) return null;
   const steps = e.steps ?? [];
   const now = steps.find((s) => s.status === "now");
-  const link = now && !e.step.complete ? stepLink(now, e.id) : null;
+  // Out of driving hours: the way forward is buying more (DFW-8).
+  const outOfHours = now?.key === "DRIVING" && e.hoursLeft.drive <= 0;
+  const link = now && !e.step.complete
+    ? outOfHours ? { href: `/account/shop?enrollment=${e.id}`, label: "Add hours" } : stepLink(now, e.id)
+    : null;
   return (
     <div className="rounded-md border p-4 space-y-3" data-testid={`step-${e.id}`}>
       <p className="font-semibold">

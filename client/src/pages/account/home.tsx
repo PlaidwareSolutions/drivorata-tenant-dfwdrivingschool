@@ -141,9 +141,14 @@ function ChildCard({ child, tz, showName }: { child: FamilyChild; tz: string; sh
           <div key={e.id} className="space-y-3" data-testid={`enrollment-${e.id}`}>
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-sm text-muted-foreground"><School className="h-4 w-4" />{e.packageName ?? "Program"}</div>
-              <Link href={`/account/lessons?enrollment=${e.id}`}>
-                <Button size="sm" variant="outline" data-testid={`button-lessons-${e.id}`}><CalendarClock className="h-4 w-4 mr-2" />Lessons</Button>
-              </Link>
+              <div className="flex gap-2">
+                <Link href={`/account/shop?enrollment=${e.id}`}>
+                  <Button size="sm" variant="ghost" data-testid={`button-shop-${e.id}`}>Add hours</Button>
+                </Link>
+                <Link href={`/account/lessons?enrollment=${e.id}`}>
+                  <Button size="sm" variant="outline" data-testid={`button-lessons-${e.id}`}><CalendarClock className="h-4 w-4 mr-2" />Lessons</Button>
+                </Link>
+              </div>
             </div>
             <JourneyTracker e={e} />
             {e.roadTest && <RoadTestCard e={e} rt={e.roadTest} />}

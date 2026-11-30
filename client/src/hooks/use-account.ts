@@ -96,7 +96,7 @@ export async function postAccount<T>(url: string, body: unknown): Promise<T> {
 
 /** After sign-in or sign-out, forget anything cached for the old account. */
 export function resetAccountCache() {
-  for (const key of ["/api/account/family", "/api/account/slots", "/api/account/lessons", "/api/account/charges"]) queryClient.removeQueries({ queryKey: [key] });
+  for (const key of ["/api/account/family", "/api/account/slots", "/api/account/lessons", "/api/account/charges", "/api/account/add-ons"]) queryClient.removeQueries({ queryKey: [key] });
   queryClient.invalidateQueries({ queryKey: ["/api/account/status"] });
 }
 
@@ -171,9 +171,32 @@ export function useCharges(enabled = true) {
   });
 }
 
+export interface AddOn {
+  packageId: number;
+  name: string;
+  description: string | null;
+  priceCents: number;
+  components: Array<{ type: string; hours: number }>;
+}
+
+export interface AddOnList {
+  enrollmentId: number;
+  addOns: AddOn[];
+  purchased: Array<{ id: number; packageName: string; components: Array<{ type: string; hours: number }>; amountCents: number; appliedAt: string | null }>;
+}
+
+export function useAddOns(enrollmentId: number | null) {
+  return useQuery<AddOnList>({
+    queryKey: ["/api/account/add-ons", enrollmentId],
+    queryFn: () => getJson(`/api/account/add-ons?enrollmentId=${enrollmentId}`),
+    enabled: !!enrollmentId,
+    staleTime: 30_000,
+  });
+}
+
 /** After a booking change, refetch everything that shows lessons or hours. */
 export function refreshLessons() {
-  for (const key of ["/api/account/slots", "/api/account/lessons", "/api/account/family", "/api/account/charges"]) {
+  for (const key of ["/api/account/slots", "/api/account/lessons", "/api/account/family", "/api/account/charges", "/api/account/add-ons"]) {
     queryClient.invalidateQueries({ queryKey: [key] });
   }
 }

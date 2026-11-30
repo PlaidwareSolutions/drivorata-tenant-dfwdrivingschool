@@ -119,6 +119,7 @@ export default function AccountLessonsPage() {
 
   const list = slots.data;
   const hours = Object.entries(list?.remainingHours ?? {}).filter(([t]) => HOUR_LABELS[t] && t !== "CLASSROOM");
+  const outOfHours = hours.length > 0 && hours.every(([, h]) => h <= 0);
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6" data-testid="page-account-lessons">
@@ -216,9 +217,16 @@ export default function AccountLessonsPage() {
                 </div>
               </div>
             ) : days.length === 0 ? (
-              <p className="text-sm text-muted-foreground" data-testid="text-no-times">
-                No open times in the next {list?.limits.bookAheadDays ?? 14} days. New times are added every week, so check back soon or call the school.
-              </p>
+              <div className="space-y-3">
+                <p className="text-sm text-muted-foreground" data-testid="text-no-times">
+                  {outOfHours
+                    ? "There are no hours left to book on this program."
+                    : `No open times in the next ${list?.limits.bookAheadDays ?? 14} days. New times are added every week, so check back soon or call the school.`}
+                </p>
+                {outOfHours && (
+                  <Link href={`/account/shop?enrollment=${enrollmentId}`}><Button size="sm" data-testid="button-add-hours">Add hours</Button></Link>
+                )}
+              </div>
             ) : (
               <div className="space-y-4">
                 {days.map((d) => (
