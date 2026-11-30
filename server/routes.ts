@@ -202,6 +202,20 @@ export async function registerRoutes(
     }
   });
 
+  // DFW-5: the journey steps as the school words them (public, cacheable), so
+  // /teen and /adult show the same steps as each student's account tracker.
+  app.get("/api/journey-steps", async (_req, res) => {
+    try {
+      const response = await fetch(`${baseUrl()}/journey-steps`, { headers: authHeaders() });
+      if (!response.ok) return res.status(response.status).json({ error: "Failed to fetch steps" });
+      res.setHeader("Cache-Control", "public, max-age=300");
+      res.json(await response.json());
+    } catch (error) {
+      console.error("Error fetching journey steps:", (error as Error).message);
+      res.status(500).json({ error: "Failed to fetch steps" });
+    }
+  });
+
   app.get("/api/faqs", async (_req, res) => {
     try {
       const response = await fetch(`${baseUrl()}/faqs`, { headers: authHeaders() });

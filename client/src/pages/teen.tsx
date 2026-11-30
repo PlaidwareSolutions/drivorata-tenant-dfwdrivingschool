@@ -1,6 +1,7 @@
 import { TEEN_PERMIT_DOCUMENTS, DL15_URL } from "@/content/state-tx";
 import { useRef } from "react";
 import { Link } from "wouter";
+import { JourneyStrip } from "@/components/journey-strip";
 import { IMAGES } from "@/content/images";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -174,6 +175,8 @@ export default function TeenPage() {
       </section>
 
       {/* Documents + Road Test */}
+      <JourneyStrip audience="TEEN" />
+
       <section ref={docsRef} className="bg-muted/30 py-14 md:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">

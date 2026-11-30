@@ -1,6 +1,7 @@
 import { ADULT_LICENSE_STEPS } from "@/content/state-tx";
 import { useRef } from "react";
 import { Link } from "wouter";
+import { JourneyStrip } from "@/components/journey-strip";
 import { IMAGES } from "@/content/images";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -107,6 +108,8 @@ export default function AdultPage() {
           </div>
         </div>
       </section>
+
+      <JourneyStrip audience="ADULT" />
 
       {/* Permit class highlight */}
       <section className="bg-muted/30 py-14 md:py-20">

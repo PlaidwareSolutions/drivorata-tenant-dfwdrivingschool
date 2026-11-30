@@ -326,6 +326,10 @@ eligible.
 outstanding items, a link to pay what's owed, and "Book road test" only when
 eligible (from `roadTest` on the family view).
 
+**Built (2026-11-30):** `/teen` and `/adult` list the same numbered steps
+(from `GET /api/journey-steps`, worded by the school's journey settings),
+with "Already enrolled? See where you are" linking to sign-in.
+
 ### DFW-7: Pay owed fees
 
 **Backend:** FEE-1 adds `student_charges` and a way to pay them through
