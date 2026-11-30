@@ -210,7 +210,9 @@ export default function AccountLessonsPage() {
                 <Info className="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" />
                 <div>
                   <p className="text-foreground">{list.blocked.message}</p>
-                  {list.blocked.code === "FEES_OWED" && <p className="text-muted-foreground mt-1">Call the school to pay, then come back to book.</p>}
+                  {list.blocked.code === "FEES_OWED" && (
+                    <Link href="/account/payments"><Button size="sm" className="mt-3" data-testid="button-pay-fees">Pay fees</Button></Link>
+                  )}
                 </div>
               </div>
             ) : days.length === 0 ? (

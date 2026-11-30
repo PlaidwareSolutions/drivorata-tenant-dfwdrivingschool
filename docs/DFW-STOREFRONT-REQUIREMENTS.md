@@ -270,8 +270,8 @@ the school's time zone, and earlier lessons. The proxy forwards
 (`rescheduleBookingId`). The backend has no fee quote yet, so the confirm
 dialog warns that a late change can add a fee and the result names the fee
 charged. A 409 shows the backend's message and refreshes the list. Blocked
-reasons are shown as the backend words them; `FEES_OWED` says to call the
-school until DFW-7.
+reasons are shown as the backend words them; `FEES_OWED` links to
+`/account/payments` (DFW-7).
 
 ### DFW-5: "My journey"
 
@@ -328,6 +328,16 @@ the backend's checkout status, never from the redirect alone (same rule as
 as paid, and booking unblocks.
 
 **Depends on:** DFW-3.
+
+**Built (2026-11-30):** `/account/payments` (`client/src/pages/account/payments.tsx`)
+lists owed fees per program with "Pay $X by card", and earlier paid or waived
+fees. The proxy forwards `GET /api/account/charges` and
+`POST /api/account/charges/checkout` (backend FEE-2, `/student/charges`); the
+return address must be this site's `/account/payments`. The backend adds
+`ref=<reference>` to it, and the page says "paid" only once
+`/api/checkout/:reference/status` does. The account balance card links here
+when fees are owed, and so does the `FEES_OWED` block on `/account/lessons`.
+Program (tuition) balances are still paid at the school.
 
 ---
 

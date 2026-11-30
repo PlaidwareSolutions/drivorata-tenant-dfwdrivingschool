@@ -75,7 +75,7 @@ export async function postAccount<T>(url: string, body: unknown): Promise<T> {
 
 /** After sign-in or sign-out, forget anything cached for the old account. */
 export function resetAccountCache() {
-  for (const key of ["/api/account/family", "/api/account/slots", "/api/account/lessons"]) queryClient.removeQueries({ queryKey: [key] });
+  for (const key of ["/api/account/family", "/api/account/slots", "/api/account/lessons", "/api/account/charges"]) queryClient.removeQueries({ queryKey: [key] });
   queryClient.invalidateQueries({ queryKey: ["/api/account/status"] });
 }
 
@@ -128,9 +128,31 @@ export function useLessons(enabled = true) {
   });
 }
 
+export interface Charge {
+  id: number;
+  enrollmentId: number;
+  studentName: string | null;
+  type: "NO_SHOW" | "LATE_CANCEL" | "LATE_RESCHEDULE" | "MANUAL";
+  description: string | null;
+  amountCents: number;
+  status: "OWED" | "PAID" | "WAIVED";
+  createdAt: string;
+  paidAt: string | null;
+  waivedAt: string | null;
+}
+
+export function useCharges(enabled = true) {
+  return useQuery<{ charges: Charge[]; owedCents: number }>({
+    queryKey: ["/api/account/charges"],
+    queryFn: () => getJson("/api/account/charges"),
+    enabled,
+    staleTime: 15_000,
+  });
+}
+
 /** After a booking change, refetch everything that shows lessons or hours. */
 export function refreshLessons() {
-  for (const key of ["/api/account/slots", "/api/account/lessons", "/api/account/family"]) {
+  for (const key of ["/api/account/slots", "/api/account/lessons", "/api/account/family", "/api/account/charges"]) {
     queryClient.invalidateQueries({ queryKey: [key] });
   }
 }

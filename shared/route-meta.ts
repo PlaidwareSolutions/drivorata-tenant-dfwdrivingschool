@@ -88,6 +88,7 @@ export const ROUTES: Record<string, RouteMeta> = {
   // DFW-3: the family account; private, never indexed.
   "/account": { title: "My Account | DFW Driving School", description: "Your lessons, progress and balance.", index: false },
   "/account/lessons": { title: "My Lessons | DFW Driving School", description: "Book, move or cancel driving lessons.", index: false },
+  "/account/payments": { title: "Fees and Payments | DFW Driving School", description: "See and pay fees on your account.", index: false },
   "/account/sign-in": { title: "Sign In | DFW Driving School", description: "Sign in to your student or parent account.", index: false },
 };
 
