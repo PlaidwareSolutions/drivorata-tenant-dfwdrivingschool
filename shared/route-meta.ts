@@ -85,6 +85,9 @@ export const ROUTES: Record<string, RouteMeta> = {
   "/thank-you": { title: "Thank You | DFW Driving School", description: "Your enrollment status.", index: false },
   "/enroll": { title: DEFAULT_TITLE, description: "Enroll online.", index: false },
   "/how-it-works": { title: DEFAULT_TITLE, description: "How enrollment works.", index: false },
+  // DFW-3: the family account; private, never indexed.
+  "/account": { title: "My Account | DFW Driving School", description: "Your lessons, progress and balance.", index: false },
+  "/account/sign-in": { title: "Sign In | DFW Driving School", description: "Sign in to your student or parent account.", index: false },
 };
 
 export const NOT_FOUND: RouteMeta = { title: "Page Not Found | DFW Driving School", description: "This page doesn't exist.", index: false };

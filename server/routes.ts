@@ -3,6 +3,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import rateLimit from "express-rate-limit";
 import { contactSchema } from "@shared/schema";
+import { registerAccountRoutes } from "./account-routes";
 
 const contactLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
@@ -186,6 +187,7 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   startSlugResolution();
+  registerAccountRoutes(app, { base: baseUrl, headers: authHeaders });
 
   app.get("/api/school", async (req, res) => {
     try {
