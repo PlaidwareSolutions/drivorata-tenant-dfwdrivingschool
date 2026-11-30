@@ -434,3 +434,22 @@ The 25 proxy routes copied from All Ages grow by roughly these (final paths foll
 
 None of the `/api/account/*` routes should be cached across students. Any
 cache must be keyed by student token, or skipped.
+
+---
+
+## Journey-first public site (built 2026-11-30)
+
+Nawaz approved the clickable design on 2026-11-30. The home page asks "Who
+is driving?" with three tiles (Teen, Adult, Road test only) and a call card
+per location. Each path page (`/teen`, `/adult`, `/road-test`) shows its
+numbered steps, a location switch, the programs priced for that location,
+the top questions, and one Enroll button pinned to the bottom on phones.
+
+- Copy, package IDs and location hours: `client/src/content/journeys.ts`.
+- Shared pieces: `client/src/components/journey.tsx`.
+- Enroll buttons open the existing wizard with `locationId` and `packageId`
+  preselected. The adult permit class, lesson package and road-test
+  warm-ups are separate checkouts; to sell them in one checkout, mark them
+  as upsells of the parent package in Drivorata and the wizard offers them.
+- Still to come from the owner: logo file, photos, third location, the top
+  questions per path, and which Plano weekday hours are right.
