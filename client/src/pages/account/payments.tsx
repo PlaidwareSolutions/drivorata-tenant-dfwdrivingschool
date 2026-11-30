@@ -4,22 +4,19 @@
 // alone proves nothing.
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
-import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, CheckCircle2, CreditCard, Loader2, Receipt, XCircle } from "lucide-react";
+import { PaymentResult, REF_RE } from "@/components/payment-result";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  SignedOutError, formatWhen, money, postAccount, refreshLessons, useCharges, useSchoolTimeZone, type Charge,
+  SignedOutError, formatWhen, money, postAccount, useCharges, useSchoolTimeZone, type Charge,
 } from "@/hooks/use-account";
 
 const TYPE_LABELS: Record<Charge["type"], string> = {
   NO_SHOW: "Missed lesson", LATE_CANCEL: "Late cancellation", LATE_RESCHEDULE: "Late move", MANUAL: "Fee",
 };
-const POLL_MS = 2500;
-const POLL_WINDOW_MS = 90_000;
-const REF_RE = /^[A-Za-z0-9-]{4,40}$/;
 
 export default function AccountPaymentsPage() {
   const [, navigate] = useLocation();
@@ -81,7 +78,7 @@ export default function AccountPaymentsPage() {
         <p className="text-sm text-muted-foreground mt-1">Fees for missed lessons and late changes. Pay them here by card.</p>
       </div>
 
-      {ref && REF_RE.test(ref) && <PaymentResult reference={ref} />}
+      {ref && REF_RE.test(ref) && <PaymentResult reference={ref} paidText={(c) => `Payment received: ${c}. Thank you.`} />}
       {cancelled && !ref && (
         <Card className="p-4 flex items-start gap-2 text-sm" data-testid="text-payment-cancelled">
           <XCircle className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
@@ -140,48 +137,5 @@ export default function AccountPaymentsPage() {
         </Card>
       )}
     </div>
-  );
-}
-
-interface CheckoutStatus { reference: string; state: string; amountCents: number }
-
-/** Back from the card page: ask the backend until it says paid (or gives up). */
-function PaymentResult({ reference }: { reference: string }) {
-  const [startedAt] = useState(() => Date.now());
-  const { data, error } = useQuery<CheckoutStatus>({
-    queryKey: [`/api/checkout/${encodeURIComponent(reference)}/status`],
-    staleTime: 0,
-    refetchInterval: (q) => {
-      const state = q.state.data?.state;
-      if (q.state.error || (state && state !== "pending")) return false;
-      return Date.now() - startedAt < POLL_WINDOW_MS ? POLL_MS : false;
-    },
-  });
-  const [timedOut, setTimedOut] = useState(false);
-  useEffect(() => { const t = setTimeout(() => setTimedOut(true), POLL_WINDOW_MS); return () => clearTimeout(t); }, []);
-  const state = data?.state;
-  useEffect(() => { if (state === "paid") refreshLessons(); }, [state]);
-
-  if (state === "paid") {
-    return (
-      <Card className="p-4 flex items-start gap-2 text-sm border-primary/40 bg-primary/5" data-testid="text-payment-paid">
-        <CheckCircle2 className="h-4 w-4 mt-0.5 text-primary shrink-0" />
-        <span>Payment received: {money(data!.amountCents)}. Thank you. Your reference is <span className="font-mono">{reference}</span>.</span>
-      </Card>
-    );
-  }
-  if (error || (state && state !== "pending") || timedOut) {
-    return (
-      <Card className="p-4 flex items-start gap-2 text-sm" data-testid="text-payment-unconfirmed">
-        <XCircle className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
-        <span>We couldn't confirm this payment yet. If your card was charged, call the school and mention reference <span className="font-mono">{reference}</span>.</span>
-      </Card>
-    );
-  }
-  return (
-    <Card className="p-4 flex items-center gap-2 text-sm" data-testid="text-payment-pending">
-      <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-      <span>Confirming your payment…</span>
-    </Card>
   );
 }

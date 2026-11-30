@@ -89,6 +89,7 @@ export const ROUTES: Record<string, RouteMeta> = {
   "/account": { title: "My Account | DFW Driving School", description: "Your lessons, progress and balance.", index: false },
   "/account/lessons": { title: "My Lessons | DFW Driving School", description: "Book, move or cancel driving lessons.", index: false },
   "/account/payments": { title: "Fees and Payments | DFW Driving School", description: "See and pay fees on your account.", index: false },
+  "/account/shop": { title: "Add Hours | DFW Driving School", description: "Add driving hours or a road test to your program.", index: false },
   "/account/sign-in": { title: "Sign In | DFW Driving School", description: "Sign in to your student or parent account.", index: false },
 };
 

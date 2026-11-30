@@ -134,15 +134,28 @@ export function registerAccountRoutes(app: Express, up: Upstream) {
   signedIn("POST", "/api/account/lessons/:id/cancel", (req) => `/student/lessons/${id(req.params.id)}/cancel`);
   // DFW-7: fees, and a card checkout that comes back to /account/payments.
   signedIn("GET", "/api/account/charges", () => "/student/charges");
-  app.post("/api/account/charges/checkout", (req, res, next) => {
-    // Only our own payments page may be the return address.
+  app.post("/api/account/charges/checkout", returnTo("/account/payments", []));
+  signedIn("POST", "/api/account/charges/checkout", () => "/student/charges/checkout");
+  // DFW-8: buy more hours (add-ons) for an enrollment the family already has.
+  signedIn("GET", "/api/account/add-ons", () => "/student/add-ons");
+  app.post("/api/account/add-ons/checkout", returnTo("/account/shop", ["packageId"]));
+  signedIn("POST", "/api/account/add-ons/checkout", () => "/student/add-ons/checkout");
+}
+
+/**
+ * Checkout bodies: only our own page may be the return address, and only the
+ * named fields go upstream.
+ */
+function returnTo(pathname: string, extra: string[]) {
+  return (req: Request, res: Response, next: () => void) => {
     const ok = (u: unknown) => {
       if (u === undefined) return true;
-      try { const url = new URL(String(u)); return url.host === req.headers.host && url.pathname === "/account/payments"; } catch { return false; }
+      try { const url = new URL(String(u)); return url.host === req.headers.host && url.pathname === pathname; } catch { return false; }
     };
     if (!ok(req.body?.successUrl) || !ok(req.body?.cancelUrl)) return res.status(400).json({ error: "Invalid return address." });
-    req.body = { enrollmentId: req.body?.enrollmentId, successUrl: req.body?.successUrl, cancelUrl: req.body?.cancelUrl };
+    const body: Record<string, unknown> = { enrollmentId: req.body?.enrollmentId, successUrl: req.body?.successUrl, cancelUrl: req.body?.cancelUrl };
+    for (const k of extra) body[k] = req.body?.[k];
+    req.body = body;
     next();
-  });
-  signedIn("POST", "/api/account/charges/checkout", () => "/student/charges/checkout");
+  };
 }
