@@ -70,13 +70,21 @@ export function enrollHref(audience: "teen" | "adult", pkg: Package | undefined,
   return `/${audience}/enroll${qs ? `?${qs}` : ""}`;
 }
 
-export function PathHero({ kicker, title, children }: { kicker: string; title: string; children?: ReactNode }) {
+/** `aside` sits right-aligned on the same row as `children` (the location
+ * switch) from tablet up, so it adds no height; on a phone it tucks under
+ * the switch and eats into the bottom padding instead. */
+export function PathHero({ kicker, title, children, aside }: { kicker: string; title: string; children?: ReactNode; aside?: ReactNode }) {
   return (
     <section className="bg-[#111111] text-white" data-testid="path-hero">
-      <div className="max-w-3xl mx-auto px-5 pt-8 pb-8 md:pt-14 md:pb-12 flex flex-col gap-3">
+      <div className={cn("max-w-3xl mx-auto px-5 pt-8 md:pt-14 md:pb-12 flex flex-col gap-3", aside ? "pb-0 sm:pb-8" : "pb-8")}>
         <span className="text-[13px] font-bold tracking-[0.08em] text-[#FFCC00]">{kicker}</span>
         <h1 className="font-heading font-black text-[32px] leading-[1.05] md:text-5xl">{title}</h1>
-        {children}
+        {aside ? (
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+            <div className="flex-1 min-w-0 [&>*]:max-w-md">{children}</div>
+            <div className="shrink-0 -mt-1 sm:mt-0 sm:pb-0.5">{aside}</div>
+          </div>
+        ) : children}
       </div>
     </section>
   );
@@ -109,7 +117,7 @@ export function LocationSwitch({ locations, value, onChange }: { locations: Loca
  * signed-out visitors to sign-in, which returns them to the account home. */
 export function AlreadyEnrolledLink() {
   return (
-    <p className="text-[14px] text-white/70">
+    <p className="text-[14px] text-white/70 sm:text-right">
       Already enrolled?{" "}
       <Link
         href="/account"

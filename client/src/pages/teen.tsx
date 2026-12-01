@@ -27,9 +27,8 @@ export default function TeenPage() {
 
   return (
     <div className="bg-[#F6F5F0] pb-8" data-testid="page-teen">
-      <PathHero kicker="TEEN · AGES 14 TO 17" title="Classroom to license in 6 steps">
+      <PathHero kicker="TEEN · AGES 14 TO 17" title="Classroom to license in 6 steps" aside={<AlreadyEnrolledLink />}>
         <LocationSwitch locations={locations} value={location?.id ?? null} onChange={choose} />
-        <AlreadyEnrolledLink />
       </PathHero>
 
       <div className="max-w-3xl mx-auto px-4 flex flex-col gap-8 pt-6">
