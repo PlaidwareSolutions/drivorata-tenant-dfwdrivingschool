@@ -105,6 +105,23 @@ export function LocationSwitch({ locations, value, onChange }: { locations: Loca
   );
 }
 
+/** Quiet way back in for families already enrolled: /account sends
+ * signed-out visitors to sign-in, which returns them to the account home. */
+export function AlreadyEnrolledLink() {
+  return (
+    <p className="text-[14px] text-white/70">
+      Already enrolled?{" "}
+      <Link
+        href="/account"
+        className="inline-flex min-h-11 items-center font-semibold text-white underline decoration-[#FFCC00] decoration-2 underline-offset-4 hover:text-[#FFCC00]"
+        data-testid="link-already-enrolled"
+      >
+        See where you are
+      </Link>
+    </p>
+  );
+}
+
 export function SectionTitle({ children }: { children: ReactNode }) {
   return <h2 className="font-heading font-extrabold text-xl md:text-2xl text-[#111111] mb-3">{children}</h2>;
 }

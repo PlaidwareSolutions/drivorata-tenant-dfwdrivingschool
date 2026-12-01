@@ -5,7 +5,7 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import {
-  PathHero, LocationSwitch, SectionTitle, JourneyRoad, ChoiceCard, FaqList, EnrollBar, CheckList, InfoCard, BookRow, PoliciesLink,
+  PathHero, LocationSwitch, AlreadyEnrolledLink, SectionTitle, JourneyRoad, ChoiceCard, FaqList, EnrollBar, CheckList, InfoCard, BookRow, PoliciesLink,
   useChosenLocation, usePackagesAt, dollars, enrollHref, locationLabel,
 } from "@/components/journey";
 import type { Package } from "@shared/schema";
@@ -29,6 +29,7 @@ export default function TeenPage() {
     <div className="bg-[#F6F5F0] pb-8" data-testid="page-teen">
       <PathHero kicker="TEEN · AGES 14 TO 17" title="Classroom to license in 6 steps">
         <LocationSwitch locations={locations} value={location?.id ?? null} onChange={choose} />
+        <AlreadyEnrolledLink />
       </PathHero>
 
       <div className="max-w-3xl mx-auto px-4 flex flex-col gap-8 pt-6">
