@@ -43,9 +43,8 @@ export default function AdultPage() {
 
   return (
     <div className="bg-[#F6F5F0] pb-8" data-testid="page-adult">
-      <PathHero kicker="ADULT · 18 AND UP" title="Permit to license in 4 steps">
+      <PathHero kicker="ADULT · 18 AND UP" title="Permit to license in 4 steps" aside={<AlreadyEnrolledLink />}>
         <LocationSwitch locations={locations} value={location?.id ?? null} onChange={choose} />
-        <AlreadyEnrolledLink />
       </PathHero>
 
       <div className="max-w-3xl mx-auto px-4 flex flex-col gap-8 pt-6">
