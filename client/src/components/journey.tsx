@@ -78,7 +78,7 @@ export function PathHero({ kicker, title, children, aside }: { kicker: string; t
     <section className="bg-[#111111] text-white" data-testid="path-hero">
       <div className={cn("max-w-3xl mx-auto px-5 pt-8 md:pt-14 md:pb-12 flex flex-col gap-3", aside ? "pb-0 sm:pb-8" : "pb-8")}>
         <span className="text-[13px] font-bold tracking-[0.08em] text-[#FFCC00]">{kicker}</span>
-        <h1 className="font-heading font-black text-[32px] leading-[1.05] md:text-5xl">{title}</h1>
+        <h1 className="font-heading font-black text-[32px] leading-[1.05] md:text-[44px]">{title}</h1>
         {aside ? (
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between sm:gap-6">
             <div className="flex-1 min-w-0 [&>*]:max-w-md">{children}</div>
