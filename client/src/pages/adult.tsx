@@ -5,7 +5,7 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import {
-  PathHero, LocationSwitch, SectionTitle, JourneyRoad, Segmented, FaqList, EnrollBar, CheckList, TagCloud, BookRow, PoliciesLink,
+  PathHero, LocationSwitch, AlreadyEnrolledLink, SectionTitle, JourneyRoad, Segmented, FaqList, EnrollBar, CheckList, TagCloud, BookRow, PoliciesLink,
   useChosenLocation, usePackagesAt, dollars, enrollHref, locationLabel,
 } from "@/components/journey";
 import {
@@ -45,6 +45,7 @@ export default function AdultPage() {
     <div className="bg-[#F6F5F0] pb-8" data-testid="page-adult">
       <PathHero kicker="ADULT · 18 AND UP" title="Permit to license in 4 steps">
         <LocationSwitch locations={locations} value={location?.id ?? null} onChange={choose} />
+        <AlreadyEnrolledLink />
       </PathHero>
 
       <div className="max-w-3xl mx-auto px-4 flex flex-col gap-8 pt-6">
